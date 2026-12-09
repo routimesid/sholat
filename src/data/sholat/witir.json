@@ -1,0 +1,89 @@
+{
+  "id": "witir",
+  "name": "Sholat Witir",
+  "type": "sunnah",
+  "description": "Sholat sunnah muakkad dengan jumlah rakaat ganjil (1, 3, 5, 7, 9, atau 11 rakaat), dikerjakan setelah sholat Isya hingga sebelum fajar. Jika 3 rakaat, bisa dikerjakan langsung 3 rakaat satu salam atau 2 rakaat salam lalu 1 rakaat salam.",
+  "rakaat": 3,
+  "icon": "star",
+  "steps": [
+    {
+      "order": 1,
+      "name": "Takbiratul Ihram",
+      "description": "Berdiri tegak menghadap kiblat, niatkan sholat Witir. Jika 3 rakaat dengan cara 2+1, mulai dengan 2 rakaat terlebih dahulu.",
+      "readings": [
+        {
+          "id": "takbir",
+          "name": "Takbir",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "latin": "Allaahu Akbar",
+          "translation": "Allah Maha Besar"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Rakaat Pertama & Kedua",
+      "description": "Baca Al-Fatihah dan surat. Di rakaat pertama disunnahkan membaca surat Al-A'la, rakaat kedua surat Al-Kafirun.",
+      "readings": [
+        {
+          "id": "al-ala",
+          "name": "Al-A'la (rakaat 1, sunnah)",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى ﴿١﴾ الَّذِي خَلَقَ فَسَوَّى ﴿٢﴾ وَالَّذِي قَدَّرَ فَهَدَى ﴿٣﴾ وَالَّذِي أَخْرَجَ الْمَرْعَى ﴿٤﴾ فَجَعَلَهُ غُثَاءً أَحْوَى ﴿٥﴾",
+          "latin": "Bismillaahir rahmaanir rahiim. Sabbihisma rabbikal a'laa. Alladzii khalaqa fasawwaa. Walladzii qaddara fahadaa. Walladzii akhrajal mar'aa. Faja'alahuu ghutsaa-an ahwaa",
+          "translation": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Sucikanlah nama Tuhanmu Yang Maha Tinggi. Yang menciptakan dan menyempurnakan. Dan yang menentukan lalu menunjukkan. Dan yang mengeluarkan rumput-rumputan. Lalu dijadikan-Nya rumput-rumput itu kering kehitam-hitaman.",
+          "note": "5 ayat pertama — baca selengkapnya"
+        },
+        {
+          "id": "al-kafirun",
+          "name": "Al-Kafirun (rakaat 2, sunnah)",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ قُلْ يَا أَيُّهَا الْكَافِرُونَ ﴿١﴾ لَا أَعْبُدُ مَا تَعْبُدُونَ ﴿٢﴾ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٣﴾ وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ ﴿٤﴾ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٥﴾ لَكُمْ دِينُكُمْ وَلِيَ دِينِ ﴿٦﴾",
+          "latin": "Bismillaahir rahmaanir rahiim. Qul yaa ayyuhal kaafiruun. Laa a'budu maa ta'buduun. Wa laa antum 'aabiduuna maa a'bud. Wa laa ana 'aabidum maa 'abadtum. Wa laa antum 'aabiduuna maa a'bud. Lakum diinukum wa liya diin",
+          "translation": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Katakanlah: Hai orang-orang kafir. Aku tidak menyembah apa yang kamu sembah. Dan kamu bukan penyembah Tuhan yang aku sembah. Dan aku tidak pernah menjadi penyembah apa yang kamu sembah. Dan kamu tidak pernah (pula) menjadi penyembah Tuhan yang aku sembah. Untukmu agamamu, dan untukku agamaku."
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "name": "Rakaat Ketiga (Witir)",
+      "description": "Jika dikerjakan dengan cara 2+1: salam setelah rakaat kedua, lalu berdiri lagi untuk 1 rakaat witir. Baca Al-Fatihah dan surat Al-Ikhlas.",
+      "readings": [
+        {
+          "id": "al-ikhlas",
+          "name": "Al-Ikhlas (sunnah di rakaat witir)",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾",
+          "latin": "Bismillaahir rahmaanir rahiim. Qul huwallaahu ahad. Allaahush shamad. Lam yalid wa lam yuulad. Wa lam yakun lahuu kufuwan ahad",
+          "translation": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Katakanlah: Dialah Allah Yang Maha Esa. Allah tempat bergantung. Dia tidak beranak dan tidak diperanakkan. Dan tidak ada sesuatu pun yang setara dengan-Nya."
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "name": "Qunut Witir",
+      "description": "Setelah i'tidal di rakaat terakhir (witir), disunnahkan membaca doa qunut. Menurut sebagian ulama, qunut witir dibaca pada separuh akhir bulan Ramadhan.",
+      "readings": [
+        {
+          "id": "qunut-witir",
+          "name": "Doa Qunut Witir",
+          "arabic": "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ وَعَافِنِي فِيمَنْ عَافَيْتَ وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ وَبَارِكْ لِي فِيمَا أَعْطَيْتَ وَقِنِي شَرَّ مَا قَضَيْتَ فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ وَلَا يَعِزُّ مَنْ عَادَيْتَ تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ",
+          "latin": "Allaahummahdini fiiman hadait, wa 'aafini fiiman 'aafait, wa tawallani fiiman tawallait, wa baarik lii fiimaa a'thait, wa qinii syarra maa qadhait, fa innaka taqdhii wa laa yuqdhaa 'alaik, wa innahu laa yadzillu man waalait, wa laa ya'izzu man 'aadait, tabaarakta rabbanaa wa ta'aalait",
+          "translation": "Ya Allah, berilah aku petunjuk di antara orang-orang yang telah Engkau beri petunjuk, berilah aku kesehatan di antara orang-orang yang telah Engkau beri kesehatan, peliharalah aku di antara orang-orang yang telah Engkau pelihara, berkahilah aku pada apa yang telah Engkau berikan, lindungilah aku dari keburukan apa yang telah Engkau tetapkan, sesungguhnya Engkau yang menetapkan dan tidak ada yang menetapkan atas-Mu, sungguh tidak akan hina orang yang Engkau jaga, dan tidak akan mulia orang yang Engkau musuhi, Maha Suci Engkau wahai Tuhan kami dan Maha Tinggi."
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "name": "Sujud dan Salam",
+      "description": "Setelah qunut, bertakbir lalu sujud dua kali, duduk tasyahhud akhir, lalu salam.",
+      "readings": [
+        {
+          "id": "salam",
+          "name": "Salam",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+          "latin": "Assalaamu 'alaikum wa rahmatullaah",
+          "translation": "Semoga keselamatan dan rahmat Allah terlimpah kepadamu",
+          "note": "Menoleh ke kanan, lalu ke kiri"
+        }
+      ]
+    }
+  ]
+}

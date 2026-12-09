@@ -1,0 +1,84 @@
+{
+  "id": "jumat",
+  "name": "Sholat Jumat",
+  "type": "wajib",
+  "description": "Sholat wajib 2 rakaat yang dikerjakan pada hari Jumat setelah khutbah Jumat. Hukumnya fardhu 'ain bagi laki-laki muslim yang baligh, merdeka, dan mukim. Menggantikan sholat Dzuhur pada hari Jumat.",
+  "rakaat": 2,
+  "icon": "landmark",
+  "steps": [
+    {
+      "order": 1,
+      "name": "Mandi & Persiapan",
+      "description": "Disunnahkan mandi Jumat, memakai pakaian terbaik, memakai wangi-wangian, dan berangkat lebih awal ke masjid. Disunnahkan memperbanyak membaca shalawat Nabi pada hari Jumat.",
+      "readings": [
+        {
+          "id": "shalawat-jumat",
+          "name": "Shalawat Nabi",
+          "arabic": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
+          "latin": "Allahumma shalli 'alaa Muhammad wa 'alaa aali Muhammad",
+          "translation": "Ya Allah, limpahkanlah shalawat atas Nabi Muhammad dan atas keluarga Nabi Muhammad"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Sholat Sunnah Qabliyah",
+      "description": "Sebelum khutbah dimulai, disunnahkan sholat sunnah tahiyyatul masjid 2 rakaat saat tiba di masjid.",
+      "readings": []
+    },
+    {
+      "order": 3,
+      "name": "Mendengarkan Khutbah",
+      "description": "Wajib mendengarkan khutbah dengan khusyuk. Tidak boleh berbicara atau bermain-main saat khatib berkhutbah. Khutbah terdiri dari dua bagian yang dipisahkan dengan duduk sejenak.",
+      "readings": []
+    },
+    {
+      "order": 4,
+      "name": "Takbiratul Ihram",
+      "description": "Setelah khutbah selesai dan iqamah dikumandangkan, berdiri tegak menghadap kiblat, niatkan sholat Jumat 2 rakaat sebagai makmum. Angkat kedua tangan dan ucapkan takbir.",
+      "readings": [
+        {
+          "id": "takbir",
+          "name": "Takbir",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "latin": "Allaahu Akbar",
+          "translation": "Allah Maha Besar"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "name": "Rakaat Pertama",
+      "description": "Imam membaca Al-Fatihah dan surat dengan suara keras (jahar). Disunnahkan membaca surat Al-Jumu'ah atau Al-A'la. Kemudian ruku, i'tidal, sujud dua kali seperti biasa.",
+      "readings": [
+        {
+          "id": "fatihah",
+          "name": "Al-Fatihah",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾",
+          "latin": "Bismillaahir rahmaanir rahiim. Al-hamdu lillaahi rabbil 'aalamiin. Ar-rahmaanir rahiim. Maaliki yaumiddiin. Iyyaaka na'budu wa iyyaaka nasta'iin. Ihdinash shiraathal mustaqiim. Shiraathal ladziina an'amta 'alaihim ghairil maghdhuubi 'alaihim wa ladh-dhaalliin.",
+          "translation": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan seluruh alam. Yang Maha Pengasih lagi Maha Penyayang. Pemilik hari pembalasan. Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami memohon pertolongan. Tunjukilah kami jalan yang lurus. Yaitu jalan orang-orang yang telah Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan pula jalan mereka yang sesat."
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "name": "Rakaat Kedua",
+      "description": "Berdiri untuk rakaat kedua. Imam membaca Al-Fatihah dan surat dengan suara keras. Disunnahkan membaca surat Al-Munafiqun atau Al-Ghasyiyah. Kemudian ruku, i'tidal, sujud dua kali.",
+      "readings": []
+    },
+    {
+      "order": 7,
+      "name": "Tasyahud Akhir & Salam",
+      "description": "Duduk tasyahud akhir, membaca tahiyyat, shalawat, dan doa sebelum salam. Lalu salam ke kanan dan ke kiri.",
+      "readings": [
+        {
+          "id": "salam",
+          "name": "Salam",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+          "latin": "Assalaamu 'alaikum wa rahmatullaah",
+          "translation": "Keselamatan dan rahmat Allah semoga tercurah atas kalian"
+        }
+      ]
+    }
+  ]
+}

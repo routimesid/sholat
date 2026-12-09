@@ -1,0 +1,92 @@
+{
+  "id": "tahajjud",
+  "name": "Sholat Tahajjud",
+  "type": "sunnah",
+  "description": "Sholat sunnah malam minimal 2 rakaat yang dikerjakan setelah tidur malam, paling utama di sepertiga malam terakhir. Bacaan dikeraskan (jahar). Disunnahkan memperbanyak bacaan surat yang panjang.",
+  "rakaat": 2,
+  "icon": "moon-star",
+  "steps": [
+    {
+      "order": 1,
+      "name": "Takbiratul Ihram",
+      "description": "Berdiri tegak menghadap kiblat, niatkan sholat Tahajjud 2 rakaat. Angkat kedua tangan lalu ucapkan takbir.",
+      "readings": [
+        {
+          "id": "takbir",
+          "name": "Takbir",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "latin": "Allaahu Akbar",
+          "translation": "Allah Maha Besar"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Doa Iftitah Tahajjud",
+      "description": "Baca doa iftitah. Dianjurkan membaca doa pembuka khusus tahajjud sebelum iftitah.",
+      "readings": [
+        {
+          "id": "doa-tahajjud",
+          "name": "Doa Pembuka Tahajjud",
+          "arabic": "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ وَلَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ وَوَعْدُكَ حَقٌّ وَلِقَاؤُكَ حَقٌّ وَالْجَنَّةُ حَقٌّ وَالنَّارُ حَقٌّ وَالسَّاعَةُ حَقٌّ",
+          "latin": "Allaahumma lakal hamdu anta nuurussamaawaati wal ardhi wa man fiihinna, wa lakal hamdu anta qayyimussamaawaati wal ardhi wa man fiihinna, wa lakal hamdu antal haqqu wa wa'duka haqqun wa liqaa-uka haqqun wal jannatu haqqun wan naaru haqqun was saa'atu haqqun",
+          "translation": "Ya Allah, bagi-Mu segala puji, Engkau cahaya langit dan bumi serta segala yang ada di dalamnya. Bagi-Mu segala puji, Engkau penegak langit dan bumi serta segala yang ada di dalamnya. Bagi-Mu segala puji, Engkaulah Yang Maha Benar, janji-Mu benar, perjumpaan dengan-Mu benar, surga benar, neraka benar, dan hari kiamat benar.",
+          "note": "Sunnah dibaca di awal tahajjud (HR. Bukhari & Muslim)"
+        },
+        {
+          "id": "iftitah",
+          "name": "Doa Iftitah",
+          "arabic": "اللَّهُ أَكْبَرُ كَبِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا",
+          "latin": "Allaahu akbar kabiiraa wal hamdu lillaahi katsiiraa wa subhaanallaahi bukratan wa ashiilaa",
+          "translation": "Allah Maha Besar dengan sebesar-besarnya, segala puji bagi Allah dengan sebanyak-banyaknya, Maha Suci Allah pada pagi dan petang hari."
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "name": "Al-Fatihah & Surat",
+      "description": "Baca Al-Fatihah dan surat pilihan. Disunnahkan membaca surat yang panjang saat tahajjud.",
+      "readings": [
+        {
+          "id": "fatihah",
+          "name": "Al-Fatihah",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾",
+          "latin": "Bismillaahir rahmaanir rahiim. Al hamdu lillaahi rabbil 'aalamiin. Ar rahmaanir rahiim. Maaliki yaumid diin. Iyyaaka na'budu wa iyyaaka nasta'iin. Ihdinash shiraathal mustaqiim. Shiraathal ladziina an'amta 'alaihim ghairil maghduubi 'alaihim wa ladh dhaalliin",
+          "translation": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah Tuhan semesta alam. Yang Maha Pengasih lagi Maha Penyayang. Pemilik hari pembalasan. Hanya kepada-Mu kami menyembah dan hanya kepada-Mu kami memohon pertolongan. Tunjukilah kami jalan yang lurus. Yaitu jalan orang-orang yang telah Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan pula jalan mereka yang sesat.",
+          "note": "Setelah Al-Fatihah ucapkan 'Aamiin', lalu baca surat pilihan"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "name": "Rukuk hingga Salam",
+      "description": "Lakukan rukuk, i'tidal, sujud, duduk antara dua sujud, sujud kedua. Bangkit untuk rakaat kedua, lalu tasyahhud akhir dan salam. Tata cara sama seperti sholat wajib 2 rakaat.",
+      "readings": [
+        {
+          "id": "rukuk",
+          "name": "Bacaan Rukuk",
+          "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
+          "latin": "Subhaana rabbiyal 'azhiimi wa bihamdih",
+          "translation": "Maha Suci Tuhanku Yang Maha Agung dan dengan memuji-Nya",
+          "note": "Dibaca 3 kali"
+        },
+        {
+          "id": "sujud",
+          "name": "Bacaan Sujud",
+          "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ",
+          "latin": "Subhaana rabbiyal a'laa wa bihamdih",
+          "translation": "Maha Suci Tuhanku Yang Maha Tinggi dan dengan memuji-Nya",
+          "note": "Dibaca 3 kali"
+        },
+        {
+          "id": "salam",
+          "name": "Salam",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+          "latin": "Assalaamu 'alaikum wa rahmatullaah",
+          "translation": "Semoga keselamatan dan rahmat Allah terlimpah kepadamu",
+          "note": "Menoleh ke kanan, lalu ke kiri"
+        }
+      ]
+    }
+  ]
+}

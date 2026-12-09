@@ -1,0 +1,69 @@
+{
+  "id": "rawatib",
+  "name": "Sholat Rawatib",
+  "type": "sunnah",
+  "description": "Sholat sunnah yang mengiringi sholat wajib. Rawatib muakkad (sangat dianjurkan): 2 rakaat sebelum Subuh, 2 rakaat sebelum & 2 sesudah Dzuhur, 2 sesudah Maghrib, 2 sesudah Isya. Rawatib ghair muakkad: 2 rakaat tambahan sebelum Dzuhur dan 4 sebelum Ashar.",
+  "rakaat": 12,
+  "icon": "list-checks",
+  "steps": [
+    {
+      "order": 1,
+      "name": "Ketentuan Rawatib",
+      "description": "Sholat rawatib dikerjakan 2 rakaat salam. Tata cara sama dengan sholat sunnah 2 rakaat biasa (iftitah, fatihah, surat, rukuk, sujud, tasyahhud akhir, salam).",
+      "readings": [
+        {
+          "id": "info-rawatib",
+          "name": "Perincian Rawatib Muakkad (12 Rakaat)",
+          "arabic": "",
+          "latin": "2 rakaat sebelum Subuh, 4 rakaat sebelum Dzuhur (2+2), 2 rakaat sesudah Dzuhur, 2 rakaat sesudah Maghrib, 2 rakaat sesudah Isya",
+          "translation": "Nabi Muhammad ﷺ tidak pernah meninggalkan 12 rakaat sholat sunnah rawatib ini baik saat mukim maupun safar (HR. Muslim).",
+          "note": "Hadits riwayat Ummu Habibah"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Rawatib Sebelum Subuh",
+      "description": "2 rakaat sebelum sholat Subuh. Ini adalah rawatib yang paling ditekankan. Disunnahkan membaca surat Al-Kafirun di rakaat pertama dan Al-Ikhlas di rakaat kedua. Bacaan diringankan (tidak terlalu panjang).",
+      "readings": [
+        {
+          "id": "rawatib-subuh-info",
+          "name": "Keutamaan",
+          "arabic": "رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا",
+          "latin": "Rak'atal fajri khairun minad dunyaa wa maa fiihaa",
+          "translation": "Dua rakaat sebelum Subuh (fajar) lebih baik dari dunia dan seisinya.",
+          "note": "HR. Muslim"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "name": "Rawatib Dzuhur",
+      "description": "4 rakaat sebelum Dzuhur (2+2 salam) dan 2 rakaat sesudah Dzuhur. Boleh juga menambahkan 2 rakaat lagi setelahnya (total 4 sesudah).",
+      "readings": [
+        {
+          "id": "rawatib-dzuhur-info",
+          "name": "Keutamaan",
+          "arabic": "مَنْ صَلَّى أَرْبَعًا قَبْلَ الظُّهْرِ وَأَرْبَعًا بَعْدَهَا حَرَّمَهُ اللَّهُ عَلَى النَّارِ",
+          "latin": "Man shallaa arba'an qablazh zhuhri wa arba'an ba'dahaa harramahullaahu 'alan naar",
+          "translation": "Siapa yang sholat 4 rakaat sebelum Dzuhur dan 4 rakaat sesudahnya, Allah mengharamkan neraka atasnya.",
+          "note": "HR. Abu Dawud & Tirmidzi"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "name": "Rawatib Maghrib & Isya",
+      "description": "2 rakaat sesudah Maghrib dan 2 rakaat sesudah Isya. Dikerjakan seperti sholat sunnah 2 rakaat biasa.",
+      "readings": [
+        {
+          "id": "rawatib-malam-info",
+          "name": "Bacaan Sunnah",
+          "arabic": "",
+          "latin": "Disunnahkan membaca surat Al-Kafirun di rakaat pertama dan Al-Ikhlas di rakaat kedua pada rawatib sesudah Maghrib.",
+          "translation": "Tata cara sama dengan sholat sunnah 2 rakaat, yaitu berdiri, iftitah, Al-Fatihah, surat, rukuk, i'tidal, sujud, tasyahhud akhir, dan salam."
+        }
+      ]
+    }
+  ]
+}

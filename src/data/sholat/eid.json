@@ -1,0 +1,85 @@
+{
+  "id": "eid",
+  "name": "Sholat Idul Fitri & Idul Adha",
+  "type": "sunnah",
+  "description": "Sholat sunnah muakkad 2 rakaat yang dikerjakan pada pagi hari raya Idul Fitri (1 Syawal) dan Idul Adha (10 Dzulhijjah). Dilaksanakan setelah matahari terbit setinggi satu tombak hingga sebelum waktu Dzuhur. Terdapat takbir tambahan: 7 kali di rakaat pertama dan 5 kali di rakaat kedua.",
+  "rakaat": 2,
+  "icon": "star",
+  "steps": [
+    {
+      "order": 1,
+      "name": "Takbir Sebelum Sholat",
+      "description": "Sebelum sholat dimulai, disunnahkan mengumandangkan takbir bersama-sama. Takbir Idul Fitri dimulai sejak malam 1 Syawal hingga sebelum sholat Ied. Takbir Idul Adha dimulai sejak Subuh 9 Dzulhijjah hingga Ashar 13 Dzulhijjah.",
+      "readings": [
+        {
+          "id": "takbir-ied",
+          "name": "Takbir Hari Raya",
+          "arabic": "اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَهَ إِلَّا اللَّهُ اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ",
+          "latin": "Allaahu akbar Allaahu akbar Allaahu akbar laa ilaaha illallaah Allaahu akbar Allaahu akbar wa lillaahil hamd",
+          "translation": "Allah Maha Besar (3x), tidak ada tuhan selain Allah, Allah Maha Besar (2x), dan segala puji bagi Allah"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Takbiratul Ihram + 7 Takbir",
+      "description": "Niatkan sholat Ied 2 rakaat, lalu takbiratul ihram. Kemudian sebelum membaca Al-Fatihah, bertakbir 7 kali sambil mengangkat tangan setiap takbir. Di antara takbir, disunnahkan membaca tasbih.",
+      "readings": [
+        {
+          "id": "takbir-7",
+          "name": "Takbir 7 kali",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "latin": "Allaahu Akbar (7 kali)",
+          "translation": "Allah Maha Besar"
+        },
+        {
+          "id": "tasbih-antara-takbir",
+          "name": "Bacaan antara takbir",
+          "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+          "latin": "Subhaanallaah wal hamdu lillaah wa laa ilaaha illallaah wallaahu akbar",
+          "translation": "Maha Suci Allah, segala puji bagi Allah, tidak ada tuhan selain Allah, Allah Maha Besar"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "name": "Rakaat Pertama",
+      "description": "Setelah 7 takbir, baca Al-Fatihah dan surat. Disunnahkan membaca surat Qaf atau Al-A'la. Bacaan dikeraskan (jahar). Kemudian ruku, i'tidal, sujud dua kali seperti biasa.",
+      "readings": []
+    },
+    {
+      "order": 4,
+      "name": "Berdiri Rakaat Kedua + 5 Takbir",
+      "description": "Berdiri untuk rakaat kedua. Sebelum membaca Al-Fatihah, bertakbir 5 kali sambil mengangkat tangan setiap kali. Di antara takbir membaca tasbih.",
+      "readings": [
+        {
+          "id": "takbir-5",
+          "name": "Takbir 5 kali",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "latin": "Allaahu Akbar (5 kali)",
+          "translation": "Allah Maha Besar"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "name": "Rakaat Kedua, Tasyahud & Salam",
+      "description": "Baca Al-Fatihah dan surat (disunnahkan Al-Qamar atau Al-Ghasyiyah). Ruku, i'tidal, sujud dua kali, lalu duduk tasyahud akhir dan salam.",
+      "readings": [
+        {
+          "id": "salam",
+          "name": "Salam",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+          "latin": "Assalaamu 'alaikum wa rahmatullaah",
+          "translation": "Keselamatan dan rahmat Allah semoga tercurah atas kalian"
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "name": "Khutbah Ied",
+      "description": "Setelah sholat, khatib menyampaikan khutbah Ied dua kali (dipisahkan duduk sejenak). Hukum mendengarkan khutbah Ied adalah sunnah (berbeda dengan khutbah Jumat yang wajib).",
+      "readings": []
+    }
+  ]
+}

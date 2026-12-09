@@ -1,0 +1,74 @@
+{
+  "wudhu": [
+    {
+      "order": 1,
+      "name": "Niat",
+      "description": "Niatkan dalam hati untuk berwudhu karena Allah Ta'ala.",
+      "doa": {
+        "arabic": "نَوَيْتُ الْوُضُوْءَ لِرَفْعِ الْحَدَثِ الْأَصْغَرِ فَرْضًا لِلَّهِ تَعَالَى",
+        "latin": "Nawaitul wudhuu-a li raf'il hadatsil ashghari fardhan lillaahi ta'aalaa",
+        "translation": "Aku berniat berwudhu untuk menghilangkan hadats kecil, fardhu karena Allah Ta'ala"
+      }
+    },
+    {
+      "order": 2,
+      "name": "Membaca Basmalah",
+      "description": "Ucapkan \"Bismillah\" sebelum memulai membasuh anggota wudhu.",
+      "doa": {
+        "arabic": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+        "latin": "Bismillaahir rahmaanir rahiim",
+        "translation": "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang"
+      }
+    },
+    {
+      "order": 3,
+      "name": "Membasuh kedua telapak tangan",
+      "description": "Basuh kedua telapak tangan hingga pergelangan sebanyak 3 kali."
+    },
+    {
+      "order": 4,
+      "name": "Berkumur-kumur",
+      "description": "Masukkan air ke mulut, kucur-kucurkan lalu keluarkan. Lakukan 3 kali."
+    },
+    {
+      "order": 5,
+      "name": "Menghirup air ke hidung (Istinsyaq)",
+      "description": "Hirup air ke dalam hidung lalu keluarkan (Istintsar). Lakukan 3 kali."
+    },
+    {
+      "order": 6,
+      "name": "Membasuh wajah",
+      "description": "Basuh seluruh wajah dari batas tumbuhnya rambut hingga bawah dagu, dan dari telinga kanan ke telinga kiri. Lakukan 3 kali."
+    },
+    {
+      "order": 7,
+      "name": "Membasuh kedua tangan hingga siku",
+      "description": "Basuh tangan kanan terlebih dahulu dari ujung jari hingga siku sebanyak 3 kali, lalu tangan kiri."
+    },
+    {
+      "order": 8,
+      "name": "Mengusap kepala",
+      "description": "Usap kepala dengan kedua tangan yang basah, dari depan ke belakang lalu kembali ke depan. Cukup 1 kali."
+    },
+    {
+      "order": 9,
+      "name": "Mengusap kedua telinga",
+      "description": "Usap bagian dalam telinga dengan jari telunjuk dan bagian luar dengan ibu jari. Cukup 1 kali."
+    },
+    {
+      "order": 10,
+      "name": "Membasuh kedua kaki hingga mata kaki",
+      "description": "Basuh kaki kanan terlebih dahulu dari ujung jari hingga mata kaki sebanyak 3 kali, lalu kaki kiri."
+    },
+    {
+      "order": 11,
+      "name": "Doa setelah wudhu",
+      "description": "Baca doa setelah selesai berwudhu.",
+      "doa": {
+        "arabic": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+        "latin": "Asyhadu an laa ilaaha illallaahu wahdahuu laa syariika lahu, wa asyhadu anna Muhammadan 'abduhu wa rasuuluhu. Allaahummaj'alnii minat tawwaabiina waj'alnii minal mutathahhiriin",
+        "translation": "Aku bersaksi bahwa tiada Tuhan selain Allah Yang Maha Esa, tiada sekutu bagi-Nya. Dan aku bersaksi bahwa Muhammad adalah hamba dan utusan-Nya. Ya Allah, jadikanlah aku termasuk orang-orang yang bertaubat dan orang-orang yang bersuci."
+      }
+    }
+  ]
+}

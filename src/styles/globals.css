@@ -1,0 +1,413 @@
+@import "tailwindcss";
+
+/* Fonts dimuat via <link> di index.html (preload + non-blocking).
+   Local fallback chain via --font-sans/--font-arabic. */
+
+/* ============================================================
+   DESIGN TOKENS — Islamic Worship App
+   ============================================================ */
+
+@theme {
+  /* ---- Color Palette ---- */
+  --color-primary-50: #e8f5e9;
+  --color-primary-100: #c8e6c9;
+  --color-primary-200: #a5d6a7;
+  --color-primary-300: #81c784;
+  --color-primary-400: #66bb6a;
+  --color-primary-500: #4caf50;
+  --color-primary-600: #43a047;
+  --color-primary-700: #388e3c;
+  --color-primary-800: #2e7d32;
+  --color-primary-900: #1b5e20;
+  --color-primary-950: #0d3b10;
+
+  --color-accent-50: #fff8e1;
+  --color-accent-100: #ffecb3;
+  --color-accent-200: #ffe082;
+  --color-accent-300: #ffd54f;
+  --color-accent-400: #ffca28;
+  --color-accent-500: #ffc107;
+  --color-accent-600: #ffb300;
+  --color-accent-700: #ffa000;
+  --color-accent-800: #ff8f00;
+  --color-accent-900: #ff6f00;
+
+  --color-surface-50: #fafaf5;
+  --color-surface-100: #f5f5f0;
+  --color-surface-200: #eeede6;
+  --color-surface-300: #e0dfd8;
+  --color-surface-400: #c4c3bb;
+  --color-surface-500: #a8a79f;
+  --color-surface-600: #78776f;
+  --color-surface-700: #555450;
+  --color-surface-800: #343330;
+  --color-surface-900: #1c1b19;
+  --color-surface-950: #0e0e0d;
+
+  /* ---- Adaptive colors (swap between light/dark mode) ---- */
+  --color-primary-on-surface: var(--color-primary-800);
+  --color-primary-on-surface-muted: var(--color-primary-700);
+  --color-accent-on-surface: var(--color-accent-700);
+
+  /* ---- Font Families ---- */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Amiri", serif;
+
+  /* ---- Font Sizes (Arabic optimized) ---- */
+  --font-size-arabic-sm: 1.25rem;
+  --font-size-arabic-base: 1.5rem;
+  --font-size-arabic-lg: 1.75rem;
+  --font-size-arabic-xl: 2rem;
+  --font-size-arabic-2xl: 2.5rem;
+
+  /* ---- Spacing ---- */
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-top: env(safe-area-inset-top, 0px);
+
+  /* ---- Border Radius ---- */
+  --radius-card: 1rem;
+  --radius-button: 0.75rem;
+  --radius-badge: 9999px;
+
+  /* ---- Shadows ---- */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.07),
+    0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-nav: 0 -1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-header: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  /* ---- Transitions ---- */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Z-Index Scale ---- */
+  --z-header: 40;
+  --z-nav: 50;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- A11y: Visible focus ring for keyboard users ---- */
+*:focus {
+  outline: none;
+}
+*:focus-visible {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---- A11y: Respect reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Hide scrollbar utility (used by horizontal tab scrollers) ---- */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Scroll padding so sticky headers don't cover scrollIntoView targets ---- */
+html {
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 6rem;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-50);
+  color: var(--color-surface-900);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Arabic Text ---- */
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  line-height: 2.2;
+  letter-spacing: 0;
+}
+
+.arabic-text-sm {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-size: var(--font-size-arabic-sm);
+  line-height: 2.2;
+}
+
+.arabic-text {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-size: var(--font-size-arabic-base);
+  line-height: 2.2;
+}
+
+.arabic-text-lg {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-size: var(--font-size-arabic-lg);
+  line-height: 2.2;
+}
+
+.arabic-text-xl {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-size: var(--font-size-arabic-xl);
+  line-height: 2.2;
+}
+
+.arabic-text-2xl {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-size: var(--font-size-arabic-2xl);
+  line-height: 2;
+}
+
+/* ---- Scrollbar ---- */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-300) transparent;
+}
+
+/* ---- PWA safe areas ---- */
+.safe-top {
+  /* base 12px visual padding + device notch inset */
+  padding-top: calc(var(--spacing-safe-top) + 0.75rem);
+}
+
+.safe-bottom {
+  padding-bottom: calc(var(--spacing-safe-bottom) + 4.5rem);
+}
+
+/* ---- Gradient accents ---- */
+.gradient-primary {
+  --_bg-gradient: linear-gradient(
+    135deg,
+    var(--color-primary-800) 0%,
+    var(--color-primary-600) 100%
+  );
+  background-color: var(--color-primary-700);
+  background-image: var(--_bg-gradient);
+}
+
+.gradient-accent {
+  --_bg-gradient: linear-gradient(
+    135deg,
+    var(--color-accent-500) 0%,
+    var(--color-accent-700) 100%
+  );
+  background-color: var(--color-accent-600);
+  background-image: var(--_bg-gradient);
+}
+
+.gradient-header {
+  --_bg-gradient: linear-gradient(
+    180deg,
+    var(--color-primary-900) 0%,
+    var(--color-primary-800) 100%
+  );
+  background-color: var(--color-primary-900);
+  background-image: var(--_bg-gradient);
+}
+
+/* ---- Islamic decorative patterns ---- */
+/* Layers the SVG pattern ON TOP of any gradient set via --_bg-gradient */
+.pattern-islamic {
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    var(--_bg-gradient, none);
+}
+
+/* ---- Card & Interactive ---- */
+.card {
+  background: var(--color-surface-50);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-fast);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card-interactive {
+  cursor: pointer;
+  background: var(--color-surface-50);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: all var(--transition-fast);
+}
+
+.card-interactive:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.card-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* ---- Elevated background (above body, same as card level) ---- */
+.bg-elevated {
+  background: var(--color-surface-50);
+}
+
+/* ---- Animations ---- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(27, 94, 32, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(27, 94, 32, 0);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 3s linear infinite;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-surface-50: #0e0e0d;
+    --color-surface-100: #1c1b19;
+    --color-surface-200: #2a2926;
+    --color-surface-300: #3d3c38;
+    --color-surface-400: #555450;
+    --color-surface-500: #78776f;
+    --color-surface-600: #a8a79f;
+    --color-surface-700: #c4c3bb;
+    --color-surface-800: #e0dfd8;
+    --color-surface-900: #f5f5f0;
+    --color-surface-950: #fafaf5;
+    --color-primary-on-surface: var(--color-primary-400);
+    --color-primary-on-surface-muted: var(--color-primary-500);
+    --color-accent-on-surface: var(--color-accent-500);
+  }
+
+  :root:not([data-theme="light"]) .card,
+  :root:not([data-theme="light"]) .card-interactive,
+  :root:not([data-theme="light"]) .bg-elevated {
+    background: var(--color-surface-100);
+  }
+}
+
+[data-theme="dark"] {
+  --color-surface-50: #0e0e0d;
+  --color-surface-100: #1c1b19;
+  --color-surface-200: #2a2926;
+  --color-surface-300: #3d3c38;
+  --color-surface-400: #555450;
+  --color-surface-500: #78776f;
+  --color-surface-600: #a8a79f;
+  --color-surface-700: #c4c3bb;
+  --color-surface-800: #e0dfd8;
+  --color-surface-900: #f5f5f0;
+  --color-surface-950: #fafaf5;
+  --color-primary-on-surface: var(--color-primary-400);
+  --color-primary-on-surface-muted: var(--color-primary-500);
+  --color-accent-on-surface: var(--color-accent-500);
+}
+
+[data-theme="dark"] .card,
+[data-theme="dark"] .card-interactive,
+[data-theme="dark"] .bg-elevated {
+  background: var(--color-surface-100);
+}
+
+[data-theme="dark"] body {
+  background-color: var(--color-surface-50);
+  color: var(--color-surface-900);
+}
+
+/* ---- Dark mode: colored accent backgrounds ---- */
+/* Makes light-colored Tailwind utility backgrounds semi-transparent in dark mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-accent {
+    opacity: 0.85;
+  }
+}
+[data-theme="dark"] .icon-accent {
+  opacity: 0.85;
+}

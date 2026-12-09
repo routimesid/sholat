@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "title": "Niat",
+    "narrator": "Umar bin Khaththab radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوْ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+    "translation": "Sesungguhnya setiap amalan tergantung pada niatnya. Dan sesungguhnya setiap orang akan mendapatkan apa yang ia niatkan. Barangsiapa yang hijrahnya kepada Allah dan Rasul-Nya, maka hijrahnya kepada Allah dan Rasul-Nya. Dan barangsiapa yang hijrahnya karena dunia yang ingin diraihnya atau karena wanita yang ingin dinikahinya, maka hijrahnya kepada apa yang ditujunya.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 2,
+    "title": "Islam, Iman, dan Ihsan",
+    "narrator": "Umar bin Khaththab radhiyallahu 'anhu",
+    "category": "aqidah",
+    "arabic": "أَخْبِرْنِي عَنِ الإِسْلاَمِ قَالَ: الإِسْلاَمُ أَنْ تَشْهَدَ أَنْ لاَ إِلهَ إِلاَّ اللهُ وَأَنَّ مُحَمَّدًا رَسُوْلُ اللهِ وَتُقِيْمَ الصَّلاَةَ وَتُؤْتِيَ الزَّكَاةَ وَتَصُوْمَ رَمَضَانَ وَتَحُجَّ البَيْتَ إِنِ اسْتَطَعْتَ إِلَيْهِ سَبِيْلاً",
+    "translation": "Beritahukan kepadaku tentang Islam. Nabi menjawab: Islam adalah engkau bersaksi bahwa tidak ada ilah yang berhak disembah kecuali Allah dan bahwa Muhammad adalah utusan Allah, engkau mendirikan shalat, menunaikan zakat, berpuasa Ramadhan, dan berhaji ke Baitullah jika engkau mampu melakukannya.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 3,
+    "title": "Rukun Islam",
+    "narrator": "Abdullah bin Umar radhiyallahu 'anhuma",
+    "category": "aqidah",
+    "arabic": "بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللهُ وَأَنَّ مُحَمَّدًا رَسُوْلُ اللهِ وَإِقاَمِ الصَّلاَةِ وَإِيْتَاءِ الزَّكَاةِ وَحَجِّ البَيْتِ وَصَوْمِ رَمَضَانَ",
+    "translation": "Islam dibangun di atas lima perkara: bersaksi bahwa tidak ada ilah yang berhak disembah kecuali Allah dan bahwa Muhammad adalah utusan Allah, mendirikan shalat, menunaikan zakat, berhaji ke Baitullah, dan berpuasa Ramadhan.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 4,
+    "title": "Penciptaan Manusia",
+    "narrator": "Abdullah bin Mas'ud radhiyallahu 'anhu",
+    "category": "aqidah",
+    "arabic": "إِنَّ أَحَدَكُمْ يُجْمَعُ خَلْقُهُ فِيْ بَطْنِ أُمِّهِ أَرْبَعِيْنَ يَوْمًا نُطْفَةً ثُمَّ يَكُوْنُ عَلَقَةً مِثْلَ ذَلِكَ ثُمَّ يَكُوْنُ مُضْغَةً مِثْلَ ذَلِكَ ثُمَّ يُرْسَلُ إِلَيْهِ المَلَكُ فَيَنْفُخُ فِيْهِ الرُّوْحَ",
+    "translation": "Sesungguhnya setiap kalian dikumpulkan penciptaannya di perut ibunya selama empat puluh hari berupa nutfah, kemudian menjadi segumpal darah selama itu pula, kemudian menjadi segumpal daging selama itu pula, kemudian diutus kepadanya malaikat lalu meniupkan ruh padanya.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 5,
+    "title": "Bid'ah",
+    "narrator": "Ummul Mukminin Aisyah radhiyallahu 'anha",
+    "category": "ibadah",
+    "arabic": "مَنْ أَحْدَثَ فِيْ أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ",
+    "translation": "Barangsiapa membuat perkara baru dalam urusan (agama) kami ini yang tidak ada asalnya, maka perkara itu tertolak.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 6,
+    "title": "Halal dan Haram",
+    "narrator": "Abu Abdillah An-Nu'man bin Basyir radhiyallahu 'anhuma",
+    "category": "muamalah",
+    "arabic": "إِنَّ الحَلاَلَ بَيِّنٌ وَإِنَّ الحَرَامَ بَيِّنٌ وَبَيْنَهُمَا أُمُوْرٌ مُشَبَّهَاتٌ لاَ يَعْلَمُهُنَّ كَثِيْرٌ مِنَ النَّاسِ فَمَنِ اتَّقَى الشُّبُهَاتِ فَقَدِ اسْتَبْرَأَ لِدِيْنِهِ وَعِرْضِهِ",
+    "translation": "Sesungguhnya yang halal itu jelas dan yang haram itu jelas, dan di antara keduanya ada perkara-perkara yang samar. Barangsiapa yang menjaga diri dari perkara samar, maka ia telah membersihkan agama dan kehormatannya.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 7,
+    "title": "Agama itu Nasihat",
+    "narrator": "Abu Ruqayyah Tamim bin Aus Ad-Dari radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "الدِّيْنُ النَّصِيْحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُوْلِهِ وَلأَِئِمَّةِ المُسْلِمِيْنَ وَعَامَّتِهِمْ",
+    "translation": "Agama itu nasihat. Kami bertanya: Untuk siapa? Beliau menjawab: Untuk Allah, kitab-Nya, Rasul-Nya, para pemimpin kaum muslimin, dan kaum muslimin secara umum.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 8,
+    "title": "Kesucian Darah Muslim",
+    "narrator": "Ibnu Umar radhiyallahu 'anhuma",
+    "category": "muamalah",
+    "arabic": "أُمِرْتُ أَنْ أُقاَتِلَ النَّاسَ حَتَّى يَشْهَدُوا أَنْ لاَ إِلَهَ إِلاَّ اللهُ وَأَنَّ مُحَمَّدًا رَسُوْلُ اللهِ وَيُقِيْمُوا الصَّلاَةَ وَيُؤْتُوا الزَّكَاةَ فَإِذَا فَعَلُوا ذَلِكَ عَصَمُوا مِنِّي دِمَاءَهُمْ وَأَمْوَالَهُمْ إِلاَّ بِحَقِّ الإِسْلاَمِ وَحِسَابُهُمْ عَلَى اللهِ تَعَالَى",
+    "translation": "Aku diperintahkan untuk memerangi manusia sampai mereka bersaksi bahwa tidak ada ilah yang berhak disembah kecuali Allah dan bahwa Muhammad adalah utusan Allah, mendirikan shalat dan menunaikan zakat. Jika mereka telah melakukan itu, maka terlindungi dariku darah dan harta mereka kecuali dengan hak Islam, dan perhitungan mereka ada pada Allah Ta'ala.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 9,
+    "title": "Larangan yang Berlebihan",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "مَا نَهَيْتُكُمْ عَنْهُ فَاجْتَنِبُوْهُ وَمَا أَمَرْتُكُمْ بِهِ فَأْتُوا مِنْهُ مَا اسْتَطَعْتُمْ فَإِنَّمَا أَهْلَكَ الَّذِيْنَ مِنْ قَبْلِكُمْ كَثْرَةُ مَسَائِلِهِمْ وَاخْتِلاَفُهُمْ عَلَى أَنْبِيَائِهِمْ",
+    "translation": "Apa yang aku larang, maka tinggalkanlah. Dan apa yang aku perintahkan, kerjakanlah semampu kalian. Sesungguhnya yang menghancurkan orang-orang sebelum kalian adalah banyaknya pertanyaan dan penentangan mereka terhadap nabi-nabi mereka.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 10,
+    "title": "Makanan yang Halal",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "muamalah",
+    "arabic": "إِنَّ اللهَ تَعَالَى طَيِّبٌ لاَ يَقْبَلُ إِلاَّ طَيِّبًا وَإِنَّ اللهَ أَمَرَ المُؤْمِنِيْنَ بِمَا أَمَرَ بِهِ المُرْسَلِيْنَ",
+    "translation": "Sesungguhnya Allah Ta'ala itu baik, tidak menerima kecuali yang baik. Dan sesungguhnya Allah memerintahkan orang-orang beriman sebagaimana yang diperintahkan kepada para rasul.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 11,
+    "title": "Meninggalkan yang Meragukan",
+    "narrator": "Abu Muhammad Al-Hasan bin Ali radhiyallahu 'anhuma",
+    "category": "akhlak",
+    "arabic": "دَعْ مَا يَرِيْبُكَ إِلَى مَا لاَ يَرِيْبُكَ",
+    "translation": "Tinggalkanlah apa yang meragukanmu kepada apa yang tidak meragukanmu.",
+    "source": "HR. Tirmidzi & Nasa'i",
+    "status": "shahih"
+  },
+  {
+    "id": 12,
+    "title": "Meninggalkan yang Tidak Bermanfaat",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "مِنْ حُسْنِ إِسْلاَمِ المَرْءِ تَرْكُهُ مَا لاَ يَعْنِيْهِ",
+    "translation": "Di antara kebaikan Islam seseorang adalah meninggalkan apa yang tidak bermanfaat baginya.",
+    "source": "HR. Tirmidzi & Ibnu Majah",
+    "status": "hasan"
+  },
+  {
+    "id": 13,
+    "title": "Mencintai Saudara",
+    "narrator": "Abu Hamzah Anas bin Malik radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيْهِ مَا يُحِبُّ لِنَفْسِهِ",
+    "translation": "Tidak beriman salah seorang dari kalian sampai ia mencintai saudaranya sebagaimana ia mencintai dirinya sendiri.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 14,
+    "title": "Haramnya Darah Muslim",
+    "narrator": "Ibnu Mas'ud radhiyallahu 'anhu",
+    "category": "muamalah",
+    "arabic": "لاَ يَحِلُّ دَمُ امْرِئٍ مُسْلِمٍ إِلاَّ بِإِحْدَى ثَلاَثٍ: الثَّيِّبُ الزَانِيْ وَالنَّفْسُ بِالنَفْسِ وَالتَّارِكُ لِدِيْنِهِ المُفَارِقُ لِلْجَمَاعَةِ",
+    "translation": "Tidak halal darah seorang muslim kecuali dengan salah satu dari tiga hal: orang yang sudah menikah yang berzina, jiwa dengan jiwa (qishash), dan orang yang meninggalkan agamanya yang memisahkan diri dari jamaah.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 15,
+    "title": "Adab Bertetangga dan Menjamu Tamu",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَاليَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَاليَوْمِ الآخِرِ فَلْيُكْرِمْ جَارَهُ وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَاليَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ",
+    "translation": "Barangsiapa beriman kepada Allah dan hari akhir, hendaklah ia berkata baik atau diam. Barangsiapa beriman kepada Allah dan hari akhir, hendaklah ia memuliakan tetangganya. Dan barangsiapa beriman kepada Allah dan hari akhir, hendaklah ia memuliakan tamunya.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 16,
+    "title": "Larangan Marah",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "لاَ تَغْضَبْ (فَرَدَّدَ مِرَارًا، قَالَ:) لاَ تَغْضَبْ",
+    "translation": "Janganlah engkau marah. (Beliau mengulanginya beberapa kali, beliau berkata:) Janganlah engkau marah.",
+    "source": "HR. Bukhari",
+    "status": "shahih"
+  },
+  {
+    "id": 17,
+    "title": "Berbuat Ihsan",
+    "narrator": "Abu Ya'la Syaddad bin Aus radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "إِنَّ اللهَ كَتَبَ الإِحْسَانَ عَلَى كُلِّ شَيْءٍ فَإِذَا قَتَلْتُمْ فَأَحْسِنُوا القِتْلَةَ وَإِذَا ذَبَحْتُمْ فَأَحْسِنُوا الذَّبْحَ وَلْيُحِدَّ أَحَدُكُمْ شَفْرَتَهُ وَلْيُرِحْ ذَبِيْحَتَهُ",
+    "translation": "Sesungguhnya Allah mewajibkan ihsan atas segala sesuatu. Maka jika kalian membunuh, bunuhlah dengan cara yang baik. Dan jika kalian menyembelih, sembelihlah dengan cara yang baik. Hendaklah salah seorang dari kalian menajamkan pisaunya dan menyenangkan hewan sembelihannya.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 18,
+    "title": "Takwa dan Akhlak Mulia",
+    "narrator": "Abu Dzar dan Mu'adz bin Jabal radhiyallahu 'anhuma",
+    "category": "akhlak",
+    "arabic": "اتَّقِ اللهَ حَيْثُمَا كُنْتَ وَأَتْبِعِ السَّيِّئَةَ الحَسَنَةَ تَمْحُهَا وَخَالِقِ النَّاسَ بِخُلُقٍ حَسَنٍ",
+    "translation": "Bertakwalah kepada Allah di mana pun engkau berada, dan ikutilah keburukan dengan kebaikan niscaya ia menghapusnya, serta bergaullah dengan manusia dengan akhlak yang baik.",
+    "source": "HR. Tirmidzi",
+    "status": "hasan"
+  },
+  {
+    "id": 19,
+    "title": "Memohon Pertolongan Allah",
+    "narrator": "Abdullah bin Abbas radhiyallahu 'anhuma",
+    "category": "aqidah",
+    "arabic": "يَا غُلاَمُ إِنِّيْ أُعَلِّمُكَ كَلِمَاتٍ: اِحْفَظِ اللهَ يَحْفَظْكَ، اِحْفَظِ اللهَ تَجِدْهُ تُجَاهَكَ، إِذَا سَأَلْتَ فَاسْأَلِ اللهَ وَإِذَا اسْتَعَنْتَ فَاسْتَعِنْ بِاللهِ",
+    "translation": "Wahai anak muda, aku ajarkan kepadamu beberapa kalimat: Jagalah Allah, niscaya Dia menjagamu. Jagalah Allah, niscaya engkau mendapati-Nya di hadapanmu. Jika engkau meminta, maka mintalah kepada Allah. Dan jika engkau memohon pertolongan, maka mohonlah pertolongan kepada Allah.",
+    "source": "HR. Tirmidzi",
+    "status": "shahih"
+  },
+  {
+    "id": 20,
+    "title": "Malu",
+    "narrator": "Abu Mas'ud Uqbah bin Amr Al-Anshari radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "إِنَّ مِمَّا أَدْرَكَ النَّاسُ مِنْ كَلاَمِ النُّبُوَّةِ الأُوْلَى: إِذَا لَمْ تَسْتَحْيِ فَاصْنَعْ مَا شِئْتَ",
+    "translation": "Sesungguhnya di antara yang dijumpai manusia dari kalimat kenabian terdahulu adalah: Jika engkau tidak malu, lakukanlah sesukamu.",
+    "source": "HR. Bukhari",
+    "status": "shahih"
+  },
+  {
+    "id": 21,
+    "title": "Istiqomah",
+    "narrator": "Abu Amr Sufyan bin Abdullah radhiyallahu 'anhu",
+    "category": "aqidah",
+    "arabic": "قُلْ آمَنْتُ بِاللَّهِ ثُمَّ اسْتَقِمْ",
+    "translation": "Katakanlah: Aku beriman kepada Allah, kemudian istiqomahlah.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 22,
+    "title": "Jalan Menuju Surga",
+    "narrator": "Abu Abdillah Jabir bin Abdullah Al-Anshari radhiyallahu 'anhuma",
+    "category": "ibadah",
+    "arabic": "أَرَأَيْتَ إِذَا صَلَّيْتُ المَكْتُوبَاتِ وَصُمْتُ رَمَضَانَ وَأَحْلَلْتُ الحَلاَلَ وَحَرَّمْتُ الحَرَامَ وَلَمْ أَزِدْ عَلَى ذَلِكَ شَيْئًا أَأَدْخُلُ الجَنَّةَ؟ قَالَ: نَعَمْ",
+    "translation": "Bagaimana pendapat engkau jika aku shalat fardhu, berpuasa Ramadhan, menghalalkan yang halal dan mengharamkan yang haram, dan aku tidak menambah selain itu, apakah aku masuk surga? Beliau menjawab: Ya.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 23,
+    "title": "Thaharah (Bersuci) Setengah Iman",
+    "narrator": "Abu Malik Al-Harits bin Ashim Al-Asy'ari radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "الطُّهُوْرُ شَطْرُ الإِيْمَانِ وَالحَمْدُ لِلَّهِ تَمْلأُ المِيْزَانَ وَسُبْحَانَ اللهِ وَالحَمْدُ لِلَّهِ تَمْلآنِ مَا بَيْنَ السَّمَاءِ وَالأَرْضِ",
+    "translation": "Bersuci itu setengah iman. Alhamdulillah memenuhi timbangan. Subhanallah dan Alhamdulillah memenuhi apa yang ada di antara langit dan bumi.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 24,
+    "title": "Larangan Berbuat Zhalim",
+    "narrator": "Abu Dzar Al-Ghifari radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "يَا عِبَادِيْ إِنِّيْ حَرَّمْتُ الظُّلْمَ عَلَى نَفْسِيْ وَجَعَلْتُهُ بَيْنَكُمْ مُحَرَّمًا فَلاَ تَظَالَمُوا",
+    "translation": "Wahai hamba-hamba-Ku, sesungguhnya Aku telah mengharamkan kezaliman atas diri-Ku dan Aku menjadikannya haram di antara kalian, maka janganlah kalian saling menzalimi.",
+    "source": "HR. Muslim (Hadits Qudsi)",
+    "status": "shahih"
+  },
+  {
+    "id": 25,
+    "title": "Sedekah",
+    "narrator": "Abu Dzar radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "تَبَسُّمُكَ فِيْ وَجْهِ أَخِيْكَ لَكَ صَدَقَةٌ وَأَمْرُكَ بِالمَعْرُوْفِ وَنَهْيُكَ عَنِ المُنْكَرِ صَدَقَةٌ",
+    "translation": "Senyumanmu di hadapan saudaramu adalah sedekah bagimu. Menyuruh kebaikan dan mencegah kemungkaran adalah sedekah.",
+    "source": "HR. Tirmidzi",
+    "status": "shahih"
+  },
+  {
+    "id": 26,
+    "title": "Banyak Pintu Kebaikan",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "كُلُّ سُلاَمَى مِنَ النَّاسِ عَلَيْهِ صَدَقَةٌ كُلَّ يَوْمٍ تَطْلُعُ فِيْهِ الشَّمْسُ تَعْدِلُ بَيْنَ اثْنَيْنِ صَدَقَةٌ وَتُعِيْنُ الرَّجُلَ فِيْ دَابَّتِهِ فَتَحْمِلُهُ عَلَيْهَا أَوْ تَرْفَعُ لَهُ عَلَيْهَا مَتَاعَهُ صَدَقَةٌ وَالكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ",
+    "translation": "Setiap persendian manusia wajib atasnya sedekah setiap hari terbitnya matahari. Mendamaikan antara dua orang adalah sedekah. Membantu seseorang dengan kendaraannya lalu mengangkatnya ke atasnya atau mengangkatkan barangnya adalah sedekah. Dan perkataan yang baik adalah sedekah.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 27,
+    "title": "Kebajikan dan Dosa",
+    "narrator": "An-Nawwas bin Sam'an radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "البِرُّ حُسْنُ الخُلُقِ وَالإِثْمُ مَا حَاكَ فِيْ نَفْسِكَ وَكَرِهْتَ أَنْ يَطَّلِعَ عَلَيْهِ النَّاسُ",
+    "translation": "Kebajikan itu adalah akhlak yang baik, dan dosa adalah apa yang menggelisahkan jiwamu dan engkau tidak suka jika orang lain mengetahuinya.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 28,
+    "title": "Wasiat Nabi",
+    "narrator": "Abu Najih Al-Irbadh bin Sariyah radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "أُوْصِيْكُمْ بِتَقْوَى اللهِ وَالسَّمْعِ وَالطَّاعَةِ وَإِنْ تَأَمَّرَ عَلَيْكُمْ عَبْدٌ فَإِنَّهُ مَنْ يَعِشْ مِنْكُمْ فَسَيَرَى اخْتِلاَفًا كَثِيْرًا فَعَلَيْكُمْ بِسُنَّتِيْ وَسُنَّةِ الخُلَفَاءِ الرَّاشِدِيْنَ المَهْدِيِّيْنَ",
+    "translation": "Aku wasiatkan kepada kalian untuk bertakwa kepada Allah, mendengar dan taat meskipun yang memimpin kalian seorang budak. Karena barangsiapa di antara kalian yang hidup setelahku akan melihat perselisihan yang banyak. Maka hendaklah kalian berpegang pada sunnahku dan sunnah Khulafa'ur Rasyidin yang mendapat petunjuk.",
+    "source": "HR. Abu Dawud & Tirmidzi",
+    "status": "shahih"
+  },
+  {
+    "id": 29,
+    "title": "Pintu-Pintu Kebaikan",
+    "narrator": "Mu'adz bin Jabal radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "رَأْسُ الأَمْرِ الإِسْلاَمُ وَعَمُوْدُهُ الصَّلاَةُ وَذِرْوَةُ سَنَامِهِ الجِهَادُ",
+    "translation": "Pokok urusan itu adalah Islam, tiangnya adalah shalat, dan puncaknya adalah jihad.",
+    "source": "HR. Tirmidzi",
+    "status": "shahih"
+  },
+  {
+    "id": 30,
+    "title": "Batasan-Batasan Allah",
+    "narrator": "Abu Tsa'labah Al-Khusyani radhiyallahu 'anhu",
+    "category": "ibadah",
+    "arabic": "إِنَّ اللَّهَ فَرَضَ فَرَائِضَ فَلاَ تُضَيِّعُوْهَا وَحَدَّ حُدُوْدًا فَلاَ تَعْتَدُوْهَا وَحَرَّمَ أَشْيَاءَ فَلاَ تَنْتَهِكُوْهَا وَسَكَتَ عَنْ أَشْيَاءَ رَحْمَةً لَكُمْ غَيْرَ نِسْيَانٍ فَلاَ تَبْحَثُوا عَنْهَا",
+    "translation": "Sesungguhnya Allah telah mewajibkan beberapa kewajiban maka janganlah kalian sia-siakan, menetapkan batasan-batasan maka janganlah kalian melampauinya, mengharamkan beberapa perkara maka janganlah kalian melanggarnya, dan diam tentang beberapa hal sebagai rahmat bagi kalian bukan karena lupa maka janganlah kalian membahasnya.",
+    "source": "HR. Daruquthni",
+    "status": "hasan"
+  },
+  {
+    "id": 31,
+    "title": "Zuhud",
+    "narrator": "Abu Abbas Sahl bin Sa'ad As-Sa'idi radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "ازْهَدْ فِي الدُّنْيَا يُحِبَّكَ اللهُ وَازْهَدْ فِيْمَا عِنْدَ النَّاسِ يُحِبَّكَ النَّاسُ",
+    "translation": "Zuhudlah terhadap dunia niscaya Allah mencintaimu, dan zuhudlah terhadap apa yang di tangan manusia niscaya manusia mencintaimu.",
+    "source": "HR. Ibnu Majah",
+    "status": "hasan"
+  },
+  {
+    "id": 32,
+    "title": "Jangan Menyakiti dan Disakiti",
+    "narrator": "Abu Said Al-Khudri radhiyallahu 'anhu",
+    "category": "muamalah",
+    "arabic": "لاَ ضَرَرَ وَلاَ ضِرَارَ",
+    "translation": "Tidak boleh membahayakan (diri sendiri) dan tidak boleh membahayakan (orang lain).",
+    "source": "HR. Ibnu Majah & Daruquthni",
+    "status": "hasan"
+  },
+  {
+    "id": 33,
+    "title": "Bukti dan Sumpah",
+    "narrator": "Ibnu Abbas radhiyallahu 'anhuma",
+    "category": "muamalah",
+    "arabic": "لَوْ يُعْطَى النَّاسُ بِدَعْوَاهُمْ لاَدَّعَى رِجَالٌ أَمْوَالَ قَوْمٍ وَدِمَاءَهُمْ لَكِنَّ البَيِّنَةَ عَلَى المُدَّعِيْ وَاليَمِيْنَ عَلَى مَنْ أَنْكَرَ",
+    "translation": "Seandainya manusia diberikan (hak) berdasarkan dakwaan mereka, niscaya orang-orang akan menuntut harta dan darah orang. Akan tetapi bukti itu wajib atas penggugat dan sumpah itu wajib atas orang yang mengingkari.",
+    "source": "HR. Baihaqi",
+    "status": "shahih"
+  },
+  {
+    "id": 34,
+    "title": "Amar Ma'ruf Nahi Munkar",
+    "narrator": "Abu Said Al-Khudri radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "مَنْ رَأَى مِنْكُمْ مُنْكَرًا فَلْيُغَيِّرْهُ بِيَدِهِ فَإِنْ لَمْ يَسْتَطِعْ فَبِلِسَانِهِ فَإِنْ لَمْ يَسْتَطِعْ فَبِقَلْبِهِ وَذَلِكَ أَضْعَفُ الإِيْمَانِ",
+    "translation": "Barangsiapa di antara kalian melihat kemungkaran, hendaklah ia mengubahnya dengan tangannya. Jika tidak mampu, maka dengan lisannya. Jika tidak mampu, maka dengan hatinya, dan itulah selemah-lemahnya iman.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 35,
+    "title": "Persaudaraan Muslim",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "لاَ تَحَاسَدُوا وَلاَ تَنَاجَشُوا وَلاَ تَبَاغَضُوا وَلاَ تَدَابَرُوا وَلاَ يَبِعْ بَعْضُكُمْ عَلَى بَيْعِ بَعْضٍ وَكُوْنُوا عِبَادَ اللهِ إِخْوَانًا",
+    "translation": "Janganlah kalian saling hasad, saling menipu, saling membenci, saling membelakangi, dan janganlah sebagian kalian berjual-beli di atas jual-beli sebagian yang lain. Jadilah kalian hamba-hamba Allah yang bersaudara.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 36,
+    "title": "Menolong Sesama Muslim",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "akhlak",
+    "arabic": "مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا نَفَّسَ اللهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ القِيَامَةِ وَمَنْ يَسَّرَ عَلَى مُعْسِرٍ يَسَّرَ اللهُ عَلَيْهِ فِيْ الدُّنْيَا وَالآخِرَةِ",
+    "translation": "Barangsiapa melapangkan satu kesusahan dunia dari seorang mukmin, Allah melapangkan darinya satu kesusahan di hari kiamat. Barangsiapa memudahkan orang yang kesulitan, Allah memudahkan baginya di dunia dan akhirat.",
+    "source": "HR. Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 37,
+    "title": "Kebaikan dan Dosa Berlipat",
+    "narrator": "Ibnu Abbas radhiyallahu 'anhuma",
+    "category": "aqidah",
+    "arabic": "إِنَّ اللَّهَ كَتَبَ الحَسَنَاتِ وَالسَّيِّئَاتِ ثُمَّ بَيَّنَ ذَلِكَ فَمَنْ هَمَّ بِحَسَنَةٍ فَلَمْ يَعْمَلْهَا كَتَبَهَا اللهُ عِنْدَهُ حَسَنَةً كَامِلَةً",
+    "translation": "Sesungguhnya Allah mencatat kebaikan dan keburukan kemudian menjelaskannya. Barangsiapa berniat melakukan kebaikan namun tidak jadi melakukannya, Allah mencatatnya di sisi-Nya sebagai satu kebaikan yang sempurna.",
+    "source": "HR. Bukhari & Muslim",
+    "status": "shahih"
+  },
+  {
+    "id": 38,
+    "title": "Wali Allah",
+    "narrator": "Abu Hurairah radhiyallahu 'anhu",
+    "category": "aqidah",
+    "arabic": "إِنَّ اللهَ تَعَالَى قَالَ: مَنْ عَادَى لِيْ وَلِيًّا فَقَدْ آذَنْتُهُ بِالحَرْبِ وَمَا تَقَرَّبَ إِلَيَّ عَبْدِيْ بِشَيْءٍ أَحَبَّ إِلَيَّ مِمَّا افْتَرَضْتُ عَلَيْهِ",
+    "translation": "Sesungguhnya Allah Ta'ala berfirman: Barangsiapa memusuhi wali-Ku, maka Aku telah mengumumkan perang kepadanya. Dan tidaklah hamba-Ku mendekatkan diri kepada-Ku dengan sesuatu yang lebih Aku cintai daripada apa yang telah Aku wajibkan kepadanya.",
+    "source": "HR. Bukhari (Hadits Qudsi)",
+    "status": "shahih"
+  },
+  {
+    "id": 39,
+    "title": "Kemudahan dalam Agama",
+    "narrator": "Ibnu Abbas radhiyallahu 'anhuma",
+    "category": "ibadah",
+    "arabic": "إِنَّ اللهَ تَجَاوَزَ لِيْ عَنْ أُمَّتِيْ الخَطَأَ وَالنِّسْيَانَ وَمَا اسْتُكْرِهُوا عَلَيْهِ",
+    "translation": "Sesungguhnya Allah memaafkan umatku dari kesalahan, lupa, dan apa yang dipaksakan kepada mereka.",
+    "source": "HR. Ibnu Majah & Baihaqi",
+    "status": "hasan"
+  },
+  {
+    "id": 40,
+    "title": "Menjadi Asing di Dunia",
+    "narrator": "Ibnu Umar radhiyallahu 'anhuma",
+    "category": "akhlak",
+    "arabic": "كُنْ فِيْ الدُّنْيَا كَأَنَّكَ غَرِيْبٌ أَوْ عَابِرُ سَبِيْلٍ",
+    "translation": "Jadilah di dunia seakan-akan engkau orang asing atau musafir.",
+    "source": "HR. Bukhari",
+    "status": "shahih"
+  },
+  {
+    "id": 41,
+    "title": "Mengikuti Hawa Nafsu dan Angan-Angan",
+    "narrator": "Abu Muhammad Abdullah bin Amr bin Al-Ash radhiyallahu 'anhuma",
+    "category": "aqidah",
+    "arabic": "لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يَكُوْنَ هَوَاهُ تَبَعًا لِمَا جِئْتُ بِهِ",
+    "translation": "Tidak beriman salah seorang dari kalian sampai hawa nafsunya mengikuti apa yang aku bawa.",
+    "source": "HR. Al-Baghawi dalam Syarhus Sunnah",
+    "status": "hasan"
+  },
+  {
+    "id": 42,
+    "title": "Keluasan Ampunan Allah",
+    "narrator": "Anas bin Malik radhiyallahu 'anhu",
+    "category": "aqidah",
+    "arabic": "قَالَ اللهُ تَعَالَى: يَا ابْنَ آدَمَ إِنَّكَ مَا دَعَوْتَنِيْ وَرَجَوْتَنِيْ غَفَرْتُ لَكَ عَلَى مَا كَانَ مِنْكَ وَلاَ أُبَالِيْ",
+    "translation": "Allah Ta'ala berfirman: Wahai anak Adam, selama engkau berdoa dan berharap kepada-Ku, Aku ampuni apa yang ada padamu dan Aku tidak peduli.",
+    "source": "HR. Tirmidzi (Hadits Qudsi)",
+    "status": "hasan"
+  }
+]

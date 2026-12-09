@@ -1,0 +1,182 @@
+[
+  {
+    "type": "ayat",
+    "arabic": "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا",
+    "translation": "Sesungguhnya sholat itu adalah kewajiban yang ditentukan waktunya atas orang-orang yang beriman.",
+    "source": "QS. An-Nisa: 103"
+  },
+  {
+    "type": "ayat",
+    "arabic": "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ",
+    "translation": "Dan laksanakanlah sholat, tunaikanlah zakat, dan rukuklah beserta orang-orang yang rukuk.",
+    "source": "QS. Al-Baqarah: 43"
+  },
+  {
+    "type": "ayat",
+    "arabic": "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى الْخَاشِعِينَ",
+    "translation": "Dan mohonlah pertolongan (kepada Allah) dengan sabar dan sholat. Dan sesungguhnya itu sungguh berat, kecuali bagi orang-orang yang khusyuk.",
+    "source": "QS. Al-Baqarah: 45"
+  },
+  {
+    "type": "hadits",
+    "arabic": "إِنَّ أَوَّلَ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ مِنْ عَمَلِهِ صَلَاتُهُ",
+    "translation": "Sesungguhnya amal yang pertama kali dihisab dari seorang hamba pada hari kiamat adalah sholatnya.",
+    "source": "HR. Abu Dawud"
+  },
+  {
+    "type": "ayat",
+    "arabic": "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
+    "translation": "Maka ingatlah kepada-Ku, niscaya Aku akan mengingat kalian. Bersyukurlah kepada-Ku dan janganlah kalian mengingkari nikmat-Ku.",
+    "source": "QS. Al-Baqarah: 152"
+  },
+  {
+    "type": "hadits",
+    "arabic": "مَنْ قَرَأَ حَرْفًا مِنْ كِتَابِ اللَّهِ فَلَهُ بِهِ حَسَنَةٌ وَالْحَسَنَةُ بِعَشْرِ أَمْثَالِهَا",
+    "translation": "Barangsiapa membaca satu huruf dari Kitabullah, baginya satu kebaikan, dan satu kebaikan akan dilipatgandakan menjadi sepuluh.",
+    "source": "HR. Tirmidzi"
+  },
+  {
+    "type": "doa",
+    "arabic": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    "translation": "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.",
+    "source": "QS. Al-Baqarah: 201"
+  },
+  {
+    "type": "ayat",
+    "arabic": "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+    "translation": "Sesungguhnya bersama kesulitan ada kemudahan.",
+    "source": "QS. Al-Insyirah: 6"
+  },
+  {
+    "type": "hadits",
+    "arabic": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+    "translation": "Sebaik-baik kalian adalah yang belajar Al-Quran dan mengajarkannya.",
+    "source": "HR. Bukhari"
+  },
+  {
+    "type": "doa",
+    "arabic": "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",
+    "translation": "Ya Tuhanku, lapangkanlah dadaku dan mudahkanlah urusanku.",
+    "source": "QS. Thaha: 25-26"
+  },
+  {
+    "type": "ayat",
+    "arabic": "وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",
+    "translation": "Dan barangsiapa bertawakal kepada Allah, niscaya Allah akan mencukupkan keperluannya.",
+    "source": "QS. Ath-Thalaq: 3"
+  },
+  {
+    "type": "hadits",
+    "arabic": "مَا مِنْ يَوْمٍ يُصْبِحُ الْعِبَادُ فِيهِ إِلَّا مَلَكَانِ يَنْزِلَانِ فَيَقُولُ أَحَدُهُمَا اللَّهُمَّ أَعْطِ مُنْفِقًا خَلَفًا وَيَقُولُ الْآخَرُ اللَّهُمَّ أَعْطِ مُمْسِكًا تَلَفًا",
+    "translation": "Tidaklah suatu hari di mana hamba memasuki pagi hari kecuali ada dua malaikat yang turun, salah satunya berdoa: 'Ya Allah, berilah ganti bagi yang berinfak,' dan yang lain berdoa: 'Ya Allah, berilah kerusakan bagi yang menahan.'",
+    "source": "HR. Bukhari & Muslim"
+  },
+  {
+    "type": "doa",
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+    "translation": "Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima.",
+    "source": "HR. Ibnu Majah"
+  },
+  {
+    "type": "ayat",
+    "arabic": "وَلَا تَيْأَسُوا مِنْ رَوْحِ اللَّهِ إِنَّهُ لَا يَيْأَسُ مِنْ رَوْحِ اللَّهِ إِلَّا الْقَوْمُ الْكَافِرُونَ",
+    "translation": "Dan janganlah kamu berputus asa dari rahmat Allah. Sesungguhnya yang berputus asa dari rahmat Allah hanyalah orang-orang yang kafir.",
+    "source": "QS. Yusuf: 87"
+  },
+  {
+    "type": "hadits",
+    "arabic": "إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",
+    "translation": "Sesungguhnya Allah tidak melihat kepada rupa dan harta kalian, tetapi melihat kepada hati dan amal kalian.",
+    "source": "HR. Muslim"
+  },
+  {
+    "type": "doa",
+    "arabic": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+    "translation": "Ya Tuhan kami, anugerahkanlah kepada kami pasangan dan keturunan yang menyejukkan hati, dan jadikanlah kami imam bagi orang-orang yang bertakwa.",
+    "source": "QS. Al-Furqan: 74"
+  },
+  {
+    "type": "ayat",
+    "arabic": "وَقُلْ رَبِّ زِدْنِي عِلْمًا",
+    "translation": "Dan katakanlah: 'Ya Tuhanku, tambahkanlah kepadaku ilmu.'",
+    "source": "QS. Thaha: 114"
+  },
+  {
+    "type": "hadits",
+    "arabic": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ",
+    "translation": "Muslim yang sempurna adalah yang orang-orang Muslim lainnya selamat dari lidah dan tangannya.",
+    "source": "HR. Bukhari & Muslim"
+  },
+  {
+    "type": "doa",
+    "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَالْعَجْزِ وَالْكَسَلِ",
+    "translation": "Ya Allah, aku berlindung kepada-Mu dari kegelisahan dan kesedihan, dari kelemahan dan kemalasan.",
+    "source": "HR. Bukhari"
+  },
+  {
+    "type": "ayat",
+    "arabic": "وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِنْ مُدَّكِرٍ",
+    "translation": "Dan sungguh, telah Kami mudahkan Al-Quran untuk peringatan, maka adakah orang yang mengambil pelajaran?",
+    "source": "QS. Al-Qamar: 17"
+  },
+  {
+    "type": "hadits",
+    "arabic": "الدُّنْيَا سِجْنُ الْمُؤْمِنِ وَجَنَّةُ الْكَافِرِ",
+    "translation": "Dunia adalah penjara bagi orang beriman dan surga bagi orang kafir.",
+    "source": "HR. Muslim"
+  },
+  {
+    "type": "doa",
+    "arabic": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
+    "translation": "Ya Tuhan kami, janganlah Engkau condongkan hati kami setelah Engkau berikan petunjuk kepada kami, dan karuniakanlah kepada kami rahmat dari sisi-Mu. Sesungguhnya Engkau Maha Pemberi.",
+    "source": "QS. Ali Imran: 8"
+  },
+  {
+    "type": "ayat",
+    "arabic": "ادْعُونِي أَسْتَجِبْ لَكُمْ",
+    "translation": "Berdoalah kepada-Ku, niscaya akan Aku perkenankan bagi kalian.",
+    "source": "QS. Ghafir: 60"
+  },
+  {
+    "type": "hadits",
+    "arabic": "أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ",
+    "translation": "Amal yang paling dicintai Allah adalah yang paling konsisten dilakukan meskipun sedikit.",
+    "source": "HR. Bukhari & Muslim"
+  },
+  {
+    "type": "doa",
+    "arabic": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+    "translation": "Ya Allah, bantulah aku untuk mengingat-Mu, bersyukur kepada-Mu, dan beribadah dengan baik kepada-Mu.",
+    "source": "HR. Abu Dawud & Nasai"
+  },
+  {
+    "type": "ayat",
+    "arabic": "قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَى أَنْفُسِهِمْ لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا",
+    "translation": "Katakanlah: 'Wahai hamba-hamba-Ku yang melampaui batas terhadap diri mereka sendiri, janganlah kamu berputus asa dari rahmat Allah. Sesungguhnya Allah mengampuni semua dosa.'",
+    "source": "QS. Az-Zumar: 53"
+  },
+  {
+    "type": "hadits",
+    "arabic": "مَنْ صَلَّى الْفَجْرَ فِي جَمَاعَةٍ ثُمَّ قَعَدَ يَذْكُرُ اللَّهَ حَتَّى تَطْلُعَ الشَّمْسُ ثُمَّ صَلَّى رَكْعَتَيْنِ كَانَتْ لَهُ كَأَجْرِ حَجَّةٍ وَعُمْرَةٍ تَامَّةٍ",
+    "translation": "Barangsiapa sholat Subuh berjamaah, lalu duduk berdzikir hingga matahari terbit, kemudian sholat 2 rakaat, maka pahalanya seperti haji dan umrah yang sempurna.",
+    "source": "HR. Tirmidzi"
+  },
+  {
+    "type": "doa",
+    "arabic": "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَى وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ",
+    "translation": "Ya Tuhanku, berilah aku ilham agar aku mensyukuri nikmat-Mu yang telah Engkau berikan kepadaku dan kepada orang tuaku, dan agar aku mengerjakan amal saleh yang Engkau ridai.",
+    "source": "QS. Al-Ahqaf: 15"
+  },
+  {
+    "type": "ayat",
+    "arabic": "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+    "translation": "Ketahuilah, hanya dengan mengingat Allah hati menjadi tenteram.",
+    "source": "QS. Ar-Ra'd: 28"
+  },
+  {
+    "type": "hadits",
+    "arabic": "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ",
+    "translation": "Senyummu di hadapan saudaramu adalah sedekah.",
+    "source": "HR. Tirmidzi"
+  }
+]

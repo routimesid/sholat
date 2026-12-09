@@ -1,0 +1,30 @@
+{
+  "name": "Tuntunan Ibadah Islam",
+  "short_name": "Ibadah",
+  "description": "Panduan lengkap ibadah agama Islam — sholat, Al-Quran, dzikir, doa, dan lainnya",
+  "theme_color": "#1B5E20",
+  "background_color": "#FAFAF5",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "/",
+  "scope": "/",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "tarawih",
+  "name": "Sholat Tarawih",
+  "type": "sunnah",
+  "description": "Sholat sunnah muakkad yang dikerjakan pada malam bulan Ramadan setelah sholat Isya hingga sebelum Subuh. Dilaksanakan sebanyak 8 atau 20 rakaat (per 2 rakaat salam) ditambah witir 3 rakaat. Disunnahkan berjamaah di masjid.",
+  "rakaat": 8,
+  "icon": "moon-star",
+  "steps": [
+    {
+      "order": 1,
+      "name": "Niat & Takbiratul Ihram",
+      "description": "Berdiri menghadap kiblat, niatkan sholat Tarawih 2 rakaat. Angkat tangan dan ucapkan takbir. Tarawih dikerjakan per 2 rakaat salam, diulang 4 kali (8 rakaat) atau 10 kali (20 rakaat).",
+      "readings": [
+        {
+          "id": "takbir",
+          "name": "Takbir",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "latin": "Allaahu Akbar",
+          "translation": "Allah Maha Besar"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Rakaat Pertama",
+      "description": "Baca doa iftitah, Al-Fatihah, dan surat. Imam biasanya membaca bacaan yang panjang di 2 rakaat pertama. Lalu ruku, i'tidal, sujud dua kali.",
+      "readings": [
+        {
+          "id": "fatihah",
+          "name": "Al-Fatihah",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾",
+          "latin": "Bismillaahir rahmaanir rahiim. Al-hamdu lillaahi rabbil 'aalamiin...",
+          "translation": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan seluruh alam..."
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "name": "Rakaat Kedua & Salam",
+      "description": "Berdiri untuk rakaat kedua, baca Al-Fatihah dan surat. Setelah sujud kedua, duduk tasyahud akhir, lalu salam. Ini menyelesaikan 1 set (2 rakaat).",
+      "readings": [
+        {
+          "id": "salam",
+          "name": "Salam",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+          "latin": "Assalaamu 'alaikum wa rahmatullaah",
+          "translation": "Keselamatan dan rahmat Allah semoga tercurah atas kalian"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "name": "Ulangi 2 Rakaat",
+      "description": "Ulangi langkah 1-3 sebanyak 3 kali lagi (total 8 rakaat) atau 9 kali lagi (total 20 rakaat). Setiap set 2 rakaat diakhiri dengan salam.",
+      "readings": []
+    },
+    {
+      "order": 5,
+      "name": "Doa Kamilin (Antar Set)",
+      "description": "Di antara set 2 rakaat, biasanya dibaca doa kamilin bersama-sama (tradisi di Indonesia).",
+      "readings": [
+        {
+          "id": "doa-kamilin",
+          "name": "Doa Kamilin",
+          "arabic": "اللَّهُمَّ اجْعَلْنَا بِالْإِيمَانِ كَامِلِينَ وَلِلْفَرَائِضِ مُؤَدِّينَ وَلِلصَّلَاةِ حَافِظِينَ وَلِلزَّكَاةِ فَاعِلِينَ وَلِمَا عِنْدَكَ طَالِبِينَ وَلِعَفْوِكَ رَاجِينَ وَلِلْهُدَى مُسْتَمْسِكِينَ وَعَنِ اللَّغْوِ مُعْرِضِينَ",
+          "latin": "Allahummaj'alnaa bil iimaani kaamiliin, wa lil faraa'idhi mu'addiin, wa lish shalaati haafizhiin, wa liz zakaati faa'iliin, wa limaa 'indaka thaalibiin, wa li'afwika raajiin, wa lil hudaa mustamsikiin, wa 'anil laghwi mu'ridhiin",
+          "translation": "Ya Allah, jadikanlah kami orang yang sempurna imannya, yang menunaikan kewajiban, yang menjaga sholat, yang menunaikan zakat, yang mengharap apa yang ada di sisi-Mu, yang mengharap ampunan-Mu, yang berpegang pada petunjuk, dan yang berpaling dari perbuatan sia-sia."
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "name": "Sholat Witir",
+      "description": "Setelah tarawih selesai, tutup dengan sholat witir 3 rakaat (bisa 2+1 atau langsung 3 rakaat). Di rakaat terakhir, setelah membaca surat, baca doa qunut sebelum ruku atau sesudah ruku.",
+      "readings": [
+        {
+          "id": "doa-qunut-witir",
+          "name": "Doa Qunut Witir",
+          "arabic": "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ وَعَافِنِي فِيمَنْ عَافَيْتَ وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ وَبَارِكْ لِي فِيمَا أَعْطَيْتَ وَقِنِي شَرَّ مَا قَضَيْتَ فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ وَلَا يَعِزُّ مَنْ عَادَيْتَ تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ",
+          "latin": "Allahummahdinii fiiman hadait, wa 'aafinii fiiman 'aafait, wa tawallanii fiiman tawallait, wa baarik lii fiimaa a'thait, wa qinii syarra maa qadhait, fa innaka taqdhii wa laa yuqdhaa 'alaik, wa innahu laa yadzillu man waalait, wa laa ya'izzu man 'aadait, tabaarakta rabbanaa wa ta'aalait",
+          "translation": "Ya Allah, berilah aku petunjuk di antara orang yang Engkau beri petunjuk, berilah aku keselamatan di antara orang yang Engkau beri keselamatan, peliharalah aku di antara orang yang Engkau pelihara, berkahilah aku pada apa yang Engkau berikan, lindungilah aku dari keburukan yang Engkau tetapkan. Sesungguhnya Engkau yang menetapkan dan tidak ada yang menetapkan atas-Mu. Sungguh tidak akan hina orang yang Engkau tolong dan tidak akan mulia orang yang Engkau musuhi. Maha Suci Engkau wahai Tuhan kami dan Maha Tinggi."
+        }
+      ]
+    }
+  ]
+}
