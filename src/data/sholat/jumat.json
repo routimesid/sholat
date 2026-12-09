@@ -68,8 +68,8 @@
     },
     {
       "order": 7,
-      "name": "Tasyahud Akhir & Salam",
-      "description": "Duduk tasyahud akhir, membaca tahiyyat, shalawat, dan doa sebelum salam. Lalu salam ke kanan dan ke kiri.",
+      "name": "Tasyahhud Akhir & Salam",
+      "description": "Duduk tasyahhud akhir, membaca tahiyyat, shalawat, dan doa sebelum salam. Lalu salam ke kanan dan ke kiri.",
       "readings": [
         {
           "id": "salam",

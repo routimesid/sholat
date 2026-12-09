@@ -1,45 +1,40 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
+import {
+  PageLoader,
+  NotFoundPage,
+  RouteErrorFallback,
+} from "./RouteFallbacks";
 
-// Lazy-loaded pages
-const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
-const SholatListPage = lazy(() => import("@/pages/SholatListPage"));
-const SholatDetailPage = lazy(() => import("@/pages/SholatDetailPage"));
-const WudhuPage = lazy(() => import("@/pages/WudhuPage"));
-const QuranListPage = lazy(() => import("@/pages/QuranListPage"));
-const QuranSurahPage = lazy(() => import("@/pages/QuranSurahPage"));
-const QuranTafsirPage = lazy(() => import("@/pages/QuranTafsirPage"));
-const QuranAyahPage = lazy(() => import("@/pages/QuranAyahPage"));
-const DzikirListPage = lazy(() => import("@/pages/DzikirListPage"));
-const DzikirDetailPage = lazy(() => import("@/pages/DzikirDetailPage"));
-const TasbihPage = lazy(() => import("@/pages/TasbihPage"));
-const QiblaPage = lazy(() => import("@/pages/QiblaPage"));
-const HijriCalendarPage = lazy(() => import("@/pages/HijriCalendarPage"));
-const ZakatPage = lazy(() => import("@/pages/ZakatPage"));
-const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
-const LocationSettingsPage = lazy(() => import("@/pages/LocationSettingsPage"));
-const BookmarkPage = lazy(() => import("@/pages/BookmarkPage"));
-const AsmaulHusnaPage = lazy(() => import("@/pages/AsmaulHusnaPage"));
-const HaditsListPage = lazy(() => import("@/pages/HaditsListPage"));
-const HaditsDetailPage = lazy(() => import("@/pages/HaditsDetailPage"));
-const PuasaSunnahPage = lazy(() => import("@/pages/PuasaSunnahPage"));
-const StatistikPage = lazy(() => import("@/pages/StatistikPage"));
-const TahlilPage = lazy(() => import("@/pages/TahlilPage"));
-const MorePage = lazy(() => import("@/pages/MorePage"));
+const pages = {
+  dashboard: lazy(() => import("@/pages/DashboardPage")),
+  sholatList: lazy(() => import("@/pages/SholatListPage")),
+  sholatDetail: lazy(() => import("@/pages/SholatDetailPage")),
+  wudhu: lazy(() => import("@/pages/WudhuPage")),
+  quranList: lazy(() => import("@/pages/QuranListPage")),
+  quranSurah: lazy(() => import("@/pages/QuranSurahPage")),
+  quranTafsir: lazy(() => import("@/pages/QuranTafsirPage")),
+  quranAyah: lazy(() => import("@/pages/QuranAyahPage")),
+  dzikirList: lazy(() => import("@/pages/DzikirListPage")),
+  dzikirDetail: lazy(() => import("@/pages/DzikirDetailPage")),
+  tasbih: lazy(() => import("@/pages/TasbihPage")),
+  qibla: lazy(() => import("@/pages/QiblaPage")),
+  hijriCalendar: lazy(() => import("@/pages/HijriCalendarPage")),
+  zakat: lazy(() => import("@/pages/ZakatPage")),
+  settings: lazy(() => import("@/pages/SettingsPage")),
+  locationSettings: lazy(() => import("@/pages/LocationSettingsPage")),
+  bookmark: lazy(() => import("@/pages/BookmarkPage")),
+  asmaulHusna: lazy(() => import("@/pages/AsmaulHusnaPage")),
+  haditsList: lazy(() => import("@/pages/HaditsListPage")),
+  haditsDetail: lazy(() => import("@/pages/HaditsDetailPage")),
+  puasaSunnah: lazy(() => import("@/pages/PuasaSunnahPage")),
+  statistik: lazy(() => import("@/pages/StatistikPage")),
+  tahlil: lazy(() => import("@/pages/TahlilPage")),
+  more: lazy(() => import("@/pages/MorePage")),
+};
 
-function PageLoader() {
-  return (
-    <div className="flex items-center justify-center min-h-[50vh]">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-3 border-primary-300 border-t-primary-700 rounded-full animate-spin" />
-        <p className="text-sm text-surface-500">Memuat...</p>
-      </div>
-    </div>
-  );
-}
-
-function withSuspense(Component: React.LazyExoticComponent<React.ComponentType>) {
+function withSuspense(Component: LazyExoticComponent<ComponentType>) {
   return (
     <Suspense fallback={<PageLoader />}>
       <Component />
@@ -51,31 +46,42 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <AppLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
-      { index: true, element: withSuspense(DashboardPage) },
-      { path: "sholat", element: withSuspense(SholatListPage) },
-      { path: "sholat/:id", element: withSuspense(SholatDetailPage) },
-      { path: "wudhu", element: withSuspense(WudhuPage) },
-      { path: "quran", element: withSuspense(QuranListPage) },
-      { path: "quran/:surahNumber", element: withSuspense(QuranSurahPage) },
-      { path: "quran/:surahNumber/tafsir", element: withSuspense(QuranTafsirPage) },
-      { path: "quran/:surahNumber/ayah/:ayahNumber", element: withSuspense(QuranAyahPage) },
-      { path: "dzikir", element: withSuspense(DzikirListPage) },
-      { path: "dzikir/:categoryId", element: withSuspense(DzikirDetailPage) },
-      { path: "tasbih", element: withSuspense(TasbihPage) },
-      { path: "qibla", element: withSuspense(QiblaPage) },
-      { path: "kalender", element: withSuspense(HijriCalendarPage) },
-      { path: "zakat", element: withSuspense(ZakatPage) },
-      { path: "pengaturan", element: withSuspense(SettingsPage) },
-      { path: "pengaturan/lokasi", element: withSuspense(LocationSettingsPage) },
-      { path: "bookmark", element: withSuspense(BookmarkPage) },
-      { path: "asmaul-husna", element: withSuspense(AsmaulHusnaPage) },
-      { path: "hadits", element: withSuspense(HaditsListPage) },
-      { path: "hadits/:id", element: withSuspense(HaditsDetailPage) },
-      { path: "puasa-sunnah", element: withSuspense(PuasaSunnahPage) },
-      { path: "statistik", element: withSuspense(StatistikPage) },
-      { path: "tahlil", element: withSuspense(TahlilPage) },
-      { path: "lainnya", element: withSuspense(MorePage) },
+      { index: true, element: withSuspense(pages.dashboard) },
+      { path: "sholat", element: withSuspense(pages.sholatList) },
+      { path: "sholat/:id", element: withSuspense(pages.sholatDetail) },
+      { path: "wudhu", element: withSuspense(pages.wudhu) },
+      { path: "quran", element: withSuspense(pages.quranList) },
+      { path: "quran/:surahNumber", element: withSuspense(pages.quranSurah) },
+      {
+        path: "quran/:surahNumber/tafsir",
+        element: withSuspense(pages.quranTafsir),
+      },
+      {
+        path: "quran/:surahNumber/ayah/:ayahNumber",
+        element: withSuspense(pages.quranAyah),
+      },
+      { path: "dzikir", element: withSuspense(pages.dzikirList) },
+      { path: "dzikir/:categoryId", element: withSuspense(pages.dzikirDetail) },
+      { path: "tasbih", element: withSuspense(pages.tasbih) },
+      { path: "qibla", element: withSuspense(pages.qibla) },
+      { path: "kalender", element: withSuspense(pages.hijriCalendar) },
+      { path: "zakat", element: withSuspense(pages.zakat) },
+      { path: "pengaturan", element: withSuspense(pages.settings) },
+      {
+        path: "pengaturan/lokasi",
+        element: withSuspense(pages.locationSettings),
+      },
+      { path: "bookmark", element: withSuspense(pages.bookmark) },
+      { path: "asmaul-husna", element: withSuspense(pages.asmaulHusna) },
+      { path: "hadits", element: withSuspense(pages.haditsList) },
+      { path: "hadits/:id", element: withSuspense(pages.haditsDetail) },
+      { path: "puasa-sunnah", element: withSuspense(pages.puasaSunnah) },
+      { path: "statistik", element: withSuspense(pages.statistik) },
+      { path: "tahlil", element: withSuspense(pages.tahlil) },
+      { path: "lainnya", element: withSuspense(pages.more) },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ]);

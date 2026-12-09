@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen } from "lucide-react";
 import { AppBar } from "@/components/layout/AppBar";
 import { Card } from "@/components/ui/Card";
@@ -10,48 +11,40 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { getSurahList } from "@/lib/quran-api";
 import { useLastReadStore } from "@/stores/last-read.store";
-import type { QuranSurah } from "@/types";
+
+function normalizeQuery(text: string): string {
+  return text.toLowerCase().replace(/[-'\s]+/g, "");
+}
 
 export default function QuranListPage() {
   const navigate = useNavigate();
   const lastRead = useLastReadStore((s) => s.lastRead);
-  const [surahs, setSurahs] = useState<QuranSurah[]>([]);
-  const [filtered, setFiltered] = useState<QuranSurah[]>([]);
   const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchSurahs = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await getSurahList();
-      setSurahs(data);
-      setFiltered(data);
-    } catch {
-      setError("Gagal memuat daftar surah.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const {
+    data: surahs = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["quran-surah-list"],
+    queryFn: ({ signal }) => getSurahList(signal),
+    staleTime: 1000 * 60 * 60 * 24, // 24 hours
+    gcTime: 1000 * 60 * 60 * 24 * 7,
+  });
 
-  useEffect(() => {
-    fetchSurahs();
-  }, []);
+  const filtered = useMemo(() => {
+    const trimmed = search.trim();
+    if (!trimmed) return surahs;
+    const rawQ = trimmed.toLowerCase();
+    const normQ = normalizeQuery(trimmed);
 
-  useEffect(() => {
-    if (!search.trim()) {
-      setFiltered(surahs);
-      return;
-    }
-    const q = search.toLowerCase();
-    setFiltered(
-      surahs.filter(
-        (s) =>
-          s.name.toLowerCase().includes(q) ||
-          s.nameTranslation.toLowerCase().includes(q) ||
-          s.number.toString() === q
-      )
+    return surahs.filter(
+      (s) =>
+        s.name.toLowerCase().includes(rawQ) ||
+        normalizeQuery(s.name).includes(normQ) ||
+        s.nameTranslation.toLowerCase().includes(rawQ) ||
+        String(s.number) === trimmed
     );
   }, [search, surahs]);
 
@@ -65,32 +58,39 @@ export default function QuranListPage() {
           <Card
             interactive
             onClick={() =>
-              navigate(`/quran/${lastRead.surahNumber}#ayah-${lastRead.ayahNumber}`)
+              navigate(
+                `/quran/${lastRead.surahNumber}#ayah-${lastRead.ayahNumber}`
+              )
             }
-            className="!p-3 bg-gradient-to-r from-primary-600/10 to-primary-600/5"
+            className="p-3 bg-gradient-to-r from-primary-600/15 to-primary-600/5 border border-primary-600/20"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-primary-600/20 flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-primary-600/20 flex items-center justify-center shrink-0">
                 <BookOpen className="w-4 h-4 text-[var(--color-primary-on-surface)]" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-surface-500">Terakhir dibaca</p>
-                <p className="text-sm font-semibold text-surface-900">
+                <p className="text-sm font-semibold text-surface-900 truncate">
                   {lastRead.surahName} · Ayat {lastRead.ayahNumber}
                 </p>
               </div>
-              <span className="text-xs text-primary-600 font-medium">Lanjutkan →</span>
+              <span className="text-xs text-[var(--color-primary-on-surface)] font-semibold shrink-0">
+                Lanjutkan →
+              </span>
             </div>
           </Card>
         </div>
       )}
 
-      {/* Search */}
-      <div className="px-4 pt-3 pb-2 sticky top-0 bg-surface-50 z-10">
+      {/* Search (sticks cleanly below AppBar) */}
+      <div
+        className="px-4 pt-3 pb-2 sticky z-30 bg-surface-50/95 backdrop-blur-sm"
+        style={{ top: "calc(var(--spacing-safe-top) + var(--header-height))" }}
+      >
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Cari surah..."
+          placeholder="Cari nama surah, arti, atau nomor..."
           aria-label="Cari surah"
         />
       </div>
@@ -98,8 +98,11 @@ export default function QuranListPage() {
       <div className="px-4 py-2">
         {isLoading ? (
           <SkeletonList rows={8} />
-        ) : error ? (
-          <ErrorState message={error} onRetry={fetchSurahs} />
+        ) : isError ? (
+          <ErrorState
+            message="Gagal memuat daftar surah. Periksa koneksi internet."
+            onRetry={() => refetch()}
+          />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={BookOpen}
@@ -113,16 +116,16 @@ export default function QuranListPage() {
                 key={surah.number}
                 interactive
                 onClick={() => navigate(`/quran/${surah.number}`)}
-                className="!p-3"
+                className="p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-primary-600/15 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-[var(--color-primary-on-surface)]">
+                  <div className="w-9 h-9 rounded-lg bg-primary-600/15 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-bold text-[var(--color-primary-on-surface)] tabular-nums">
                       {surah.number}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-semibold text-surface-900">
                         {surah.name}
                       </p>
@@ -137,7 +140,11 @@ export default function QuranListPage() {
                         : "Madaniyah"}
                     </p>
                   </div>
-                  <p className="font-arabic text-lg text-[var(--color-primary-on-surface)] flex-shrink-0">
+                  <p
+                    dir="rtl"
+                    lang="ar"
+                    className="font-arabic text-lg text-[var(--color-primary-on-surface)] shrink-0"
+                  >
                     {surah.nameArabic}
                   </p>
                 </div>

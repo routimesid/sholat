@@ -1,14 +1,12 @@
 /**
  * Quran Audio CDN — uses cdn.islamic.network (reliable global CDN)
- * with fallback to equran.id CDN.
+ * with verified per-qari bitrates and fallback to equran.id CDN URLs.
  *
  * The islamic.network CDN uses absolute ayah numbers (1-6236).
- * We need to convert (surahNumber, ayahNumberInSurah) → absolute number.
  */
 
 // Cumulative ayah count before each surah (index 0 = before surah 1 = 0)
-// SURAH_OFFSETS[n] = total ayahs in surahs 1..(n-1)
-// So absolute ayah = SURAH_OFFSETS[surahNumber - 1] + ayahNumberInSurah
+// SURAH_OFFSETS[n - 1] = total ayahs in surahs 1..(n - 1)
 const SURAH_OFFSETS = [
   0, 7, 293, 493, 669, 789, 954, 1160, 1235, 1364,
   1473, 1596, 1707, 1750, 1802, 1901, 2029, 2140, 2250, 2348,
@@ -22,41 +20,93 @@ const SURAH_OFFSETS = [
   6043, 6058, 6079, 6090, 6098, 6106, 6125, 6130, 6138, 6146,
   6157, 6168, 6176, 6179, 6188, 6193, 6197, 6204, 6207, 6213,
   6216, 6221, 6225, 6230,
-];
+] as const;
+
+const TOTAL_AYAHS = 6236;
 
 /**
- * Convert surah number + ayah-in-surah to absolute ayah number (1-6236).
+ * Convert surah number (1-114) + ayah-in-surah to absolute ayah number (1-6236).
+ * Returns null if inputs are out of valid bounds.
  */
-export function getAbsoluteAyahNumber(surahNumber: number, ayahInSurah: number): number {
-  return SURAH_OFFSETS[surahNumber - 1] + ayahInSurah;
+export function getAbsoluteAyahNumber(
+  surahNumber: number,
+  ayahInSurah: number
+): number | null {
+  if (
+    !Number.isInteger(surahNumber) ||
+    !Number.isInteger(ayahInSurah) ||
+    surahNumber < 1 ||
+    surahNumber > 114 ||
+    ayahInSurah < 1
+  ) {
+    return null;
+  }
+  const start = SURAH_OFFSETS[surahNumber - 1];
+  const nextStart =
+    surahNumber < 114 ? SURAH_OFFSETS[surahNumber] : TOTAL_AYAHS;
+  const maxAyah = nextStart - start;
+  if (ayahInSurah > maxAyah) return null;
+  return start + ayahInSurah;
 }
 
-/** Available reciters on cdn.islamic.network */
+/** Available reciters on cdn.islamic.network with verified available bitrates */
 export interface QariInfo {
   id: string;
   name: string;
-  edition: string; // islamic.network edition identifier
+  edition: string;
+  bitrate: 64 | 128 | 192;
 }
 
 export const QARI_LIST: QariInfo[] = [
-  { id: "alafasy", name: "Misyari Rasyid Al-Afasy", edition: "ar.alafasy" },
-  { id: "sudais", name: "Abdurrahman As-Sudais", edition: "ar.abdurrahmaansudais" },
-  { id: "husary", name: "Mahmoud Khalil Al-Husary", edition: "ar.husary" },
-  { id: "minshawi", name: "Muhammad Siddiq Al-Minshawi", edition: "ar.minshawi" },
-  { id: "maher", name: "Maher Al-Muaiqly", edition: "ar.mahermuaiqly" },
-  { id: "abdulbasit", name: "Abdul Basit Abdul Samad", edition: "ar.abdulbasitmurattal" },
+  { id: "alafasy", name: "Misyari Rasyid Al-Afasy", edition: "ar.alafasy", bitrate: 128 },
+  { id: "sudais", name: "Abdurrahman As-Sudais", edition: "ar.abdurrahmaansudais", bitrate: 192 },
+  { id: "husary", name: "Mahmoud Khalil Al-Husary", edition: "ar.husary", bitrate: 128 },
+  { id: "minshawi", name: "Muhammad Siddiq Al-Minshawi", edition: "ar.minshawi", bitrate: 128 },
+  { id: "maher", name: "Maher Al-Muaiqly", edition: "ar.mahermuaiqly", bitrate: 128 },
+  { id: "abdulbasit", name: "Abdul Basit Abdul Samad", edition: "ar.abdulbasitmurattal", bitrate: 192 },
 ];
 
 export const DEFAULT_QARI_ID = "alafasy";
 
-const CDN_BASE = "https://cdn.islamic.network/quran/audio/128";
+const CDN_BASE = "https://cdn.islamic.network/quran/audio";
 
 /**
- * Get audio URL for a specific ayah from the reliable CDN.
+ * Get primary audio URL for a specific ayah from cdn.islamic.network.
  */
-export function getAyahAudioUrl(surahNumber: number, ayahInSurah: number, qariId: string): string {
-  const qari = QARI_LIST.find((q) => q.id === qariId);
-  const edition = qari?.edition ?? "ar.alafasy";
+export function getAyahAudioUrl(
+  surahNumber: number,
+  ayahInSurah: number,
+  qariId: string
+): string | null {
   const absoluteNum = getAbsoluteAyahNumber(surahNumber, ayahInSurah);
-  return `${CDN_BASE}/${edition}/${absoluteNum}.mp3`;
+  if (absoluteNum === null) return null;
+  const qari = QARI_LIST.find((q) => q.id === qariId) ?? QARI_LIST[0];
+  return `${CDN_BASE}/${qari.bitrate}/${qari.edition}/${absoluteNum}.mp3`;
+}
+
+/**
+ * Build ordered candidate audio URLs (primary CDN + fallback equran.id audio).
+ */
+export function getAyahAudioCandidates(
+  surahNumber: number,
+  ayahInSurah: number,
+  qariId: string,
+  equranAudio?: Record<string, string>
+): string[] {
+  const urls: string[] = [];
+  const primary = getAyahAudioUrl(surahNumber, ayahInSurah, qariId);
+  if (primary) urls.push(primary);
+
+  if (equranAudio) {
+    // Prefer Misyari ("05") on equran.id fallback, then any valid URL
+    const preferred = equranAudio["05"];
+    if (preferred && !urls.includes(preferred)) urls.push(preferred);
+    for (const url of Object.values(equranAudio)) {
+      if (url && !urls.includes(url)) {
+        urls.push(url);
+        break;
+      }
+    }
+  }
+  return urls;
 }

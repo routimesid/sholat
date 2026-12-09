@@ -40,7 +40,7 @@ export default function HaditsListPage() {
       result = result.filter((h) => h.category === activeCategory);
     }
     if (search.trim()) {
-      const q = search.toLowerCase();
+      const q = search.toLowerCase().trim();
       result = result.filter(
         (h) =>
           h.title.toLowerCase().includes(q) ||
@@ -53,10 +53,13 @@ export default function HaditsListPage() {
 
   return (
     <div className="animate-fade-in">
-      <AppBar title="Kumpulan Hadits" subtitle="40 Hadits Imam Nawawi" showBack />
+      <AppBar
+        title="Kumpulan Hadits"
+        subtitle={`Arba'in Imam Nawawi (${data.length} Hadits)`}
+        showBack
+      />
 
       <div className="px-4 py-4 space-y-4">
-        {/* Search */}
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -64,17 +67,18 @@ export default function HaditsListPage() {
           aria-label="Cari hadits"
         />
 
-        {/* Category Tabs */}
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setActiveCategory(cat.id)}
+              aria-pressed={activeCategory === cat.id}
               className={cn(
-                "px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors",
+                "px-3.5 py-2 text-xs font-medium rounded-full whitespace-nowrap transition-colors",
                 activeCategory === cat.id
                   ? "bg-primary-600 text-white"
-                  : "bg-surface-100 text-surface-600 hover:bg-surface-200"
+                  : "bg-surface-100 text-surface-700 hover:bg-surface-200"
               )}
             >
               {cat.label}
@@ -82,39 +86,41 @@ export default function HaditsListPage() {
           ))}
         </div>
 
-        {/* List */}
         <div className="space-y-2">
           {filtered.map((hadits) => (
             <button
               key={hadits.id}
+              type="button"
               onClick={() => navigate(`/hadits/${hadits.id}`)}
-              className="w-full card p-4 text-left hover:bg-surface-50 transition-colors active:scale-[0.99]"
+              className="w-full card p-4 text-left hover:bg-surface-100 transition-colors active:scale-[0.99]"
             >
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary-600/15 flex items-center justify-center flex-shrink-0">
-                  <span className="text-xs font-bold text-[var(--color-primary-on-surface)]">
+                <div className="w-8 h-8 rounded-lg bg-primary-600/15 flex items-center justify-center shrink-0">
+                  <span className="text-xs font-bold text-[var(--color-primary-on-surface)] tabular-nums">
                     {hadits.id}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="text-sm font-semibold text-surface-900 truncate">
+                    <h2 className="text-sm font-semibold text-surface-900 truncate">
                       {hadits.title}
-                    </h4>
+                    </h2>
                     <Badge
-                      variant={hadits.status === "shahih" ? "primary" : "outline"}
+                      variant={
+                        hadits.status === "shahih" ? "primary" : "outline"
+                      }
                     >
                       {hadits.status}
                     </Badge>
                   </div>
-                  <p className="text-xs text-surface-500 line-clamp-2">
+                  <p className="text-xs text-surface-600 line-clamp-2">
                     {hadits.translation}
                   </p>
-                  <p className="text-[10px] text-surface-400 mt-1">
+                  <p className="text-[11px] text-surface-500 mt-1">
                     {hadits.source}
                   </p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-surface-300 flex-shrink-0 mt-1" />
+                <ChevronRight className="w-4 h-4 text-surface-400 shrink-0 mt-1" />
               </div>
             </button>
           ))}
@@ -124,7 +130,9 @@ export default function HaditsListPage() {
           <EmptyState
             icon={BookOpen}
             title="Hadits tidak ditemukan"
-            description={search ? `Tidak ada hasil untuk "${search}"` : "Coba kategori lain"}
+            description={
+              search ? `Tidak ada hasil untuk "${search}"` : "Coba kategori lain"
+            }
           />
         )}
       </div>

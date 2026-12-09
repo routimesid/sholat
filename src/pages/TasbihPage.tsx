@@ -3,8 +3,10 @@ import { RotateCcw, History } from "lucide-react";
 import { AppBar } from "@/components/layout/AppBar";
 import { ArabicText } from "@/components/ui/ArabicText";
 import { Card } from "@/components/ui/Card";
-import { cn } from "@/lib/utils";
+import { cn, vibrate } from "@/lib/utils";
 import { useTasbihStore } from "@/stores/tasbih.store";
+
+const TARGET_PRESETS = [33, 99, 100, 1000] as const;
 
 export default function TasbihPage() {
   const {
@@ -16,6 +18,7 @@ export default function TasbihPage() {
     increment,
     reset,
     setPreset,
+    setTargetCount,
     saveToHistory,
   } = useTasbihStore();
 
@@ -25,39 +28,57 @@ export default function TasbihPage() {
   const handleTap = useCallback(() => {
     if (isComplete) return;
     increment();
+    vibrate(10);
 
-    // Haptic feedback
-    if ("vibrate" in navigator) {
-      navigator.vibrate(10);
-    }
-
-    // Save on completion
+    // Save once upon completion
     if (count + 1 >= targetCount) {
       saveToHistory();
-      if ("vibrate" in navigator) {
-        navigator.vibrate([50, 30, 50]);
-      }
+      vibrate([50, 30, 50]);
     }
   }, [count, targetCount, isComplete, increment, saveToHistory]);
 
-  // Keyboard support
+  // Keyboard support (only when focus isn't on another interactive control)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.code === "Space" || e.code === "Enter") {
-        e.preventDefault();
-        handleTap();
+      if (e.code !== "Space" && e.code !== "Enter") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        target.id !== "tasbih-counter-btn" &&
+        (target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.tagName === "INPUT" ||
+          target.tagName === "SELECT" ||
+          target.tagName === "TEXTAREA")
+      ) {
+        return;
       }
+      e.preventDefault();
+      handleTap();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [handleTap]);
+
+  const handleReset = () => {
+    // Only record partial session; completed sessions were already saved on target hit
+    if (count > 0 && !isComplete) {
+      saveToHistory();
+    }
+    reset();
+  };
 
   const circumference = 2 * Math.PI * 90;
   const strokeDashoffset = circumference * (1 - progress);
 
   return (
     <div className="animate-fade-in">
-      <AppBar variant="detail" title="Tasbih Digital" subtitle="Penghitung dzikir" showBack />
+      <AppBar
+        variant="detail"
+        title="Tasbih Digital"
+        subtitle="Penghitung dzikir"
+        showBack
+      />
 
       <div className="px-4 py-4 space-y-5">
         {/* Preset selector */}
@@ -65,15 +86,38 @@ export default function TasbihPage() {
           {presets.map((preset) => (
             <button
               key={preset.id}
+              type="button"
               onClick={() => setPreset(preset)}
+              aria-pressed={activePreset?.id === preset.id}
               className={cn(
-                "flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all",
+                "shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium transition-all",
                 activePreset?.id === preset.id
-                  ? "bg-primary-700 text-white shadow-md"
-                  : "bg-surface-50 text-surface-700 border border-surface-200 hover:bg-surface-100"
+                  ? "bg-primary-600 text-white shadow-md"
+                  : "bg-surface-100 text-surface-700 border border-surface-200 hover:bg-surface-200"
               )}
             >
               {preset.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Target count selector */}
+        <div className="flex items-center justify-center gap-1.5">
+          <span className="text-xs text-surface-500 mr-1">Target:</span>
+          {TARGET_PRESETS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTargetCount(t)}
+              aria-pressed={targetCount === t}
+              className={cn(
+                "px-2.5 py-1.5 rounded-lg text-xs font-medium tabular-nums transition-colors",
+                targetCount === t
+                  ? "bg-primary-600/15 text-[var(--color-primary-on-surface)] font-semibold"
+                  : "bg-surface-100 text-surface-600 hover:bg-surface-200"
+              )}
+            >
+              {t}×
             </button>
           ))}
         </div>
@@ -84,7 +128,7 @@ export default function TasbihPage() {
             <ArabicText
               text={activePreset.arabic}
               size="xl"
-              className="!text-center mb-1"
+              className="text-center mb-1"
             />
             <p className="text-xs text-surface-500">
               {activePreset.description}
@@ -100,8 +144,8 @@ export default function TasbihPage() {
               height="220"
               viewBox="0 0 200 200"
               className="-rotate-90"
+              aria-hidden="true"
             >
-              {/* Background circle */}
               <circle
                 cx="100"
                 cy="100"
@@ -111,7 +155,6 @@ export default function TasbihPage() {
                 strokeWidth="6"
                 className="text-surface-200"
               />
-              {/* Progress circle */}
               <circle
                 cx="100"
                 cy="100"
@@ -124,13 +167,16 @@ export default function TasbihPage() {
                 strokeDashoffset={strokeDashoffset}
                 className={cn(
                   "transition-all duration-200",
-                  isComplete ? "text-accent-500" : "text-[var(--color-primary-on-surface)]"
+                  isComplete
+                    ? "text-accent-600"
+                    : "text-[var(--color-primary-on-surface)]"
                 )}
               />
             </svg>
 
-            {/* Tap area */}
             <button
+              id="tasbih-counter-btn"
+              type="button"
               onClick={handleTap}
               disabled={isComplete}
               className={cn(
@@ -138,26 +184,27 @@ export default function TasbihPage() {
                 "rounded-full transition-transform active:scale-95",
                 isComplete && "cursor-default"
               )}
-              aria-label={`Hitung: ${count}`}
+              aria-label={`Hitung dzikir: ${count} dari ${targetCount}`}
             >
               <span
                 className={cn(
                   "text-5xl font-bold tabular-nums",
-                  isComplete ? "text-[var(--color-accent-on-surface)]" : "text-surface-900"
+                  isComplete
+                    ? "text-[var(--color-accent-on-surface)]"
+                    : "text-surface-900"
                 )}
               >
                 {count}
               </span>
-              <span className="text-sm text-surface-400 tabular-nums">
+              <span className="text-sm text-surface-500 tabular-nums">
                 / {targetCount}
               </span>
-              {!isComplete && (
-                <span className="text-xs text-surface-400 mt-2">
+              {!isComplete ? (
+                <span className="text-xs text-surface-500 mt-2">
                   Ketuk untuk menghitung
                 </span>
-              )}
-              {isComplete && (
-                <span className="text-xs text-[var(--color-accent-on-surface)] font-medium mt-2">
+              ) : (
+                <span className="text-xs text-[var(--color-accent-on-surface)] font-semibold mt-2">
                   Selesai ✓
                 </span>
               )}
@@ -168,14 +215,12 @@ export default function TasbihPage() {
         {/* Reset button */}
         <div className="flex justify-center">
           <button
-            onClick={() => {
-              if (count > 0) saveToHistory();
-              reset();
-            }}
-            className="flex items-center gap-2 px-4 py-2 text-sm text-surface-600 bg-surface-100 rounded-xl hover:bg-surface-200 transition-colors"
+            type="button"
+            onClick={handleReset}
+            className="flex items-center gap-2 px-4 py-2.5 text-sm text-surface-700 bg-surface-100 rounded-xl hover:bg-surface-200 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
-            Reset
+            {isComplete ? "Mulai Ulang" : "Reset"}
           </button>
         </div>
 
@@ -183,20 +228,20 @@ export default function TasbihPage() {
         {history.length > 0 && (
           <section>
             <div className="flex items-center gap-2 mb-3 px-1">
-              <History className="w-4 h-4 text-surface-400" />
-              <h3 className="text-sm font-semibold text-surface-700">
+              <History className="w-4 h-4 text-surface-500" />
+              <h2 className="text-sm font-semibold text-surface-700">
                 Riwayat
-              </h3>
+              </h2>
             </div>
             <div className="space-y-1.5">
-              {history.slice(0, 10).map((entry, idx) => (
-                <Card key={idx} className="!p-3">
+              {history.slice(0, 10).map((entry) => (
+                <Card key={`${entry.date}-${entry.preset}`} className="p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-surface-800">
+                      <p className="text-sm font-medium text-surface-900">
                         {entry.preset}
                       </p>
-                      <p className="text-xs text-surface-400">
+                      <p className="text-xs text-surface-500">
                         {new Date(entry.date).toLocaleString("id-ID", {
                           day: "numeric",
                           month: "short",

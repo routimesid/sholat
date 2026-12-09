@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   Play,
   Pause,
@@ -14,19 +15,14 @@ import { ArabicText } from "@/components/ui/ArabicText";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { AyahActions } from "@/components/quran/AyahActions";
-import { cn } from "@/lib/utils";
+import { useToast } from "@/components/ui/toast-context";
+import { cn, copyToClipboard, shareContent } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings.store";
 import { useBookmarkStore } from "@/stores/bookmark.store";
 import { useLastReadStore } from "@/stores/last-read.store";
 import { getSurahDetail } from "@/lib/quran-api";
-import { QARI_LIST, DEFAULT_QARI_ID, getAyahAudioUrl } from "@/lib/quran-audio";
-import type { QuranSurahDetail, QuranAyah } from "@/types";
+import { QARI_LIST, getAyahAudioCandidates } from "@/lib/quran-audio";
 
-const QARI_NAMES: Record<string, string> = Object.fromEntries(
-  QARI_LIST.map((q) => [q.id, q.name])
-);
-
-const DEFAULT_QARI = DEFAULT_QARI_ID;
 const REPEAT_OPTIONS = [1, 2, 3, 5, 10];
 
 export default function QuranAyahPage() {
@@ -35,51 +31,81 @@ export default function QuranAyahPage() {
     ayahNumber: string;
   }>();
   const navigate = useNavigate();
+
   const showLatin = useSettingsStore((s) => s.showLatin);
   const showTranslation = useSettingsStore((s) => s.showTranslation);
   const setShowLatin = useSettingsStore((s) => s.setShowLatin);
   const setShowTranslation = useSettingsStore((s) => s.setShowTranslation);
+  const selectedQari = useSettingsStore((s) => s.selectedQari);
+  const setSelectedQari = useSettingsStore((s) => s.setSelectedQari);
+
   const { addBookmark, removeBookmark, isBookmarked, bookmarks } =
     useBookmarkStore();
   const setLastRead = useLastReadStore((s) => s.setLastRead);
+  const toast = useToast();
 
-  const [surah, setSurah] = useState<QuranSurahDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const num = Number(surahNumber ?? "1");
+  const ayahNum = Number(ayahNumber ?? "1");
+  const isValidSurah = Number.isInteger(num) && num >= 1 && num <= 114;
+
+  // Shares the exact same React Query cache key as QuranSurahPage
+  const {
+    data: surah,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["quran-surah", num],
+    queryFn: ({ signal }) => getSurahDetail(num, signal),
+    enabled: isValidSurah,
+    staleTime: 1000 * 60 * 60 * 24,
+    gcTime: 1000 * 60 * 60 * 24 * 7,
+  });
+
   const [isPlaying, setIsPlaying] = useState(false);
-  const [selectedQari, setSelectedQari] = useState(DEFAULT_QARI);
   const [repeatCount, setRepeatCount] = useState(1);
   const [currentRepeat, setCurrentRepeat] = useState(0);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const num = parseInt(surahNumber ?? "1", 10);
-  const ayahNum = parseInt(ayahNumber ?? "1", 10);
-
-  const fetchSurah = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await getSurahDetail(num);
-      setSurah(data);
-    } catch {
-      setError("Gagal memuat surah. Periksa koneksi internet.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [num]);
+  const repeatCountRef = useRef(repeatCount);
+  const currentRepeatRef = useRef(0);
+  const toastRef = useRef(toast);
 
   useEffect(() => {
-    fetchSurah();
+    repeatCountRef.current = repeatCount;
+  }, [repeatCount]);
+
+  useEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
+
+  const stopAudio = useCallback(() => {
+    const prev = audioRef.current;
+    if (prev) {
+      prev.onended = null;
+      prev.onerror = null;
+      prev.pause();
+      audioRef.current = null;
+    }
+    currentRepeatRef.current = 0;
+    setIsPlaying(false);
+    setCurrentRepeat(0);
+  }, []);
+
+  useEffect(() => {
     return () => {
-      audioRef.current?.pause();
+      const prev = audioRef.current;
+      if (prev) {
+        prev.onended = null;
+        prev.onerror = null;
+        prev.pause();
+        audioRef.current = null;
+      }
     };
-  }, [fetchSurah]);
+  }, [num, ayahNum]);
 
-  const currentAyah: QuranAyah | undefined = surah?.ayahs.find(
-    (a) => a.numberInSurah === ayahNum
-  );
+  const currentAyah = surah?.ayahs.find((a) => a.numberInSurah === ayahNum);
 
-  // Track last read
   useEffect(() => {
     if (surah && currentAyah) {
       setLastRead({
@@ -92,50 +118,89 @@ export default function QuranAyahPage() {
 
   const playAudio = useCallback(() => {
     if (!currentAyah || !surah) return;
-    const audioUrl = getAyahAudioUrl(surah.number, currentAyah.numberInSurah, selectedQari);
+    const candidates = getAyahAudioCandidates(
+      surah.number,
+      currentAyah.numberInSurah,
+      selectedQari,
+      currentAyah.audio
+    );
+    if (candidates.length === 0) {
+      toastRef.current.show("Audio tidak tersedia untuk ayat ini.", "error");
+      return;
+    }
 
-    audioRef.current?.pause();
-    const audio = new Audio(audioUrl);
-    audioRef.current = audio;
+    stopAudio();
     setIsPlaying(true);
+    currentRepeatRef.current = 1;
     setCurrentRepeat(1);
 
-    audio.play();
-    audio.onended = () => {
-      setCurrentRepeat((prev) => {
-        const next = prev + 1;
-        if (next <= repeatCount) {
-          audio.currentTime = 0;
-          audio.play();
-          return next;
-        }
-        setIsPlaying(false);
-        return 0;
-      });
-    };
-    audio.onerror = () => setIsPlaying(false);
-  }, [currentAyah, surah, selectedQari, repeatCount]);
+    let failedAlready = false;
 
-  const stopAudio = () => {
-    audioRef.current?.pause();
-    setIsPlaying(false);
-    setCurrentRepeat(0);
-  };
+    const tryCandidate = (index: number) => {
+      if (index >= candidates.length) {
+        if (!failedAlready) {
+          failedAlready = true;
+          stopAudio();
+          toastRef.current.show(
+            "Gagal memutar audio. Periksa koneksi internet.",
+            "error"
+          );
+        }
+        return;
+      }
+
+      const audio = new Audio(candidates[index]);
+      audioRef.current = audio;
+
+      // Keep side effects outside React state updaters (StrictMode-safe!)
+      audio.onended = () => {
+        if (audioRef.current !== audio) return;
+        const nextRepeat = currentRepeatRef.current + 1;
+        if (nextRepeat <= repeatCountRef.current) {
+          currentRepeatRef.current = nextRepeat;
+          setCurrentRepeat(nextRepeat);
+          audio.currentTime = 0;
+          audio.play().catch(() => {
+            stopAudio();
+            toastRef.current.show("Gagal mengulang audio.", "error");
+          });
+        } else {
+          stopAudio();
+        }
+      };
+
+      let advanced = false;
+      const onFail = () => {
+        if (advanced || audioRef.current !== audio) return;
+        advanced = true;
+        audio.onended = null;
+        audio.onerror = null;
+        tryCandidate(index + 1);
+      };
+
+      audio.onerror = onFail;
+      audio.play().catch(onFail);
+    };
+
+    tryCandidate(0);
+  }, [currentAyah, surah, selectedQari, stopAudio]);
 
   const navigateAyah = (newAyahNum: number) => {
     stopAudio();
     navigate(`/quran/${num}/ayah/${newAyahNum}`, { replace: true });
   };
 
-  // Bookmark
   const ayahRefId = `quran-${num}-${ayahNum}`;
-  const ayahBookmarked = isBookmarked(ayahRefId);
+  const ayahBookmarked = isBookmarked(ayahRefId, "quran");
 
   const toggleBookmark = () => {
     if (!surah || !currentAyah) return;
     if (ayahBookmarked) {
-      const bm = bookmarks.find((b) => b.referenceId === ayahRefId);
+      const bm = bookmarks.find(
+        (b) => b.type === "quran" && b.referenceId === ayahRefId
+      );
       if (bm) removeBookmark(bm.id);
+      toast.show(`Bookmark ayat ${ayahNum} dihapus`, "info");
     } else {
       addBookmark({
         type: "quran",
@@ -145,10 +210,11 @@ export default function QuranAyahPage() {
         ayahNumber: ayahNum,
         ayahText: currentAyah.text.slice(0, 60),
       });
+      toast.show(`Ayat ${ayahNum} disimpan`);
     }
   };
 
-  const copyAyah = () => {
+  const copyAyah = async () => {
     if (!currentAyah || !surah) return;
     const text = [
       currentAyah.text,
@@ -159,23 +225,23 @@ export default function QuranAyahPage() {
       "",
       `— ${surah.name} : ${ayahNum}`,
     ].join("\n");
-    navigator.clipboard.writeText(text);
+    const ok = await copyToClipboard(text);
+    toast.show(
+      ok ? "Ayat disalin" : "Gagal menyalin ayat",
+      ok ? "success" : "error"
+    );
   };
 
   const shareAyah = async () => {
-    if (!currentAyah || !surah || !navigator.share) return;
-    try {
-      await navigator.share({
-        title: `${surah.name} : ${ayahNum}`,
-        text: `${currentAyah.text}\n\n"${currentAyah.translation}"\n\n— ${surah.name} : ${ayahNum}`,
-      });
-    } catch {
-      // User cancelled or not supported
-    }
+    if (!currentAyah || !surah) return;
+    await shareContent({
+      title: `${surah.name} : ${ayahNum}`,
+      text: `${currentAyah.text}\n\n"${currentAyah.translation}"\n\n— ${surah.name} : ${ayahNum}`,
+    });
   };
 
   const progress = surah
-    ? Math.round((ayahNum / surah.numberOfAyahs) * 100)
+    ? Math.min(100, Math.max(0, Math.round((ayahNum / surah.numberOfAyahs) * 100)))
     : 0;
 
   return (
@@ -189,17 +255,34 @@ export default function QuranAyahPage() {
             : undefined
         }
         showBack
+        fallbackBackTo={isValidSurah ? `/quran/${num}` : "/quran"}
       />
 
       <div className="px-4 py-4">
-        {isLoading ? (
+        {!isValidSurah ? (
+          <ErrorState
+            message="Nomor surah tidak valid."
+            onRetry={() => navigate("/quran")}
+            retryLabel="Kembali ke Daftar Surah"
+          />
+        ) : isLoading ? (
           <LoadingSpinner className="py-12" text="Memuat surah..." />
         ) : error ? (
-          <ErrorState message={error} onRetry={fetchSurah} />
+          <ErrorState
+            message="Gagal memuat surah. Periksa koneksi internet."
+            onRetry={() => refetch()}
+          />
         ) : surah && currentAyah ? (
           <div className="space-y-4">
             {/* Progress bar */}
-            <div className="w-full bg-surface-200 rounded-full h-1.5">
+            <div
+              className="w-full bg-surface-200 rounded-full h-1.5"
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={surah.numberOfAyahs}
+              aria-valuenow={ayahNum}
+              aria-label={`Ayat ${ayahNum} dari ${surah.numberOfAyahs}`}
+            >
               <div
                 className="bg-primary-600 h-1.5 rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
@@ -210,14 +293,14 @@ export default function QuranAyahPage() {
             <div className="card p-6 text-center">
               <ArabicText
                 text={currentAyah.text}
-                className="text-2xl leading-loose py-4"
+                className="text-center py-3"
               />
             </div>
 
             {/* Latin */}
             {showLatin && currentAyah.latin && (
               <div className="card p-4">
-                <p className="text-sm text-primary-700 dark:text-primary-300 italic leading-relaxed text-center">
+                <p className="text-sm text-[var(--color-primary-on-surface)] italic leading-relaxed text-center">
                   {currentAyah.latin}
                 </p>
               </div>
@@ -227,35 +310,36 @@ export default function QuranAyahPage() {
             {showTranslation && currentAyah.translation && (
               <div className="card p-4">
                 <p className="text-sm text-surface-600 leading-relaxed text-center">
-                  "{currentAyah.translation}"
+                  &ldquo;{currentAyah.translation}&rdquo;
                 </p>
               </div>
             )}
 
             {/* Audio controls */}
             <div className="card p-4 space-y-3">
-              {/* Qari selector */}
               <select
                 value={selectedQari}
                 onChange={(e) => setSelectedQari(e.target.value)}
-                className="w-full text-xs bg-surface-50 border border-surface-200 rounded-lg px-3 py-2 text-surface-700 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                aria-label="Pilih Qari murottal"
+                className="w-full text-xs bg-surface-100 border border-surface-200 rounded-lg px-3 py-2 text-surface-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
               >
-                {Object.entries(QARI_NAMES).map(([key, name]) => (
-                  <option key={key} value={key}>
-                    {name}
+                {QARI_LIST.map((q) => (
+                  <option key={q.id} value={q.id}>
+                    {q.name}
                   </option>
                 ))}
               </select>
 
-              {/* Play button */}
               <div className="flex items-center justify-center gap-4">
                 <button
+                  type="button"
                   onClick={isPlaying ? stopAudio : playAudio}
+                  aria-label={isPlaying ? "Jeda audio ayat" : "Putar audio ayat"}
                   className={cn(
                     "w-14 h-14 rounded-full flex items-center justify-center transition-colors",
                     isPlaying
                       ? "bg-primary-600 text-white"
-                      : "bg-primary-100 text-primary-700 hover:bg-primary-200"
+                      : "bg-primary-600/15 text-[var(--color-primary-on-surface)] hover:bg-primary-600/25"
                   )}
                 >
                   {isPlaying ? (
@@ -266,19 +350,23 @@ export default function QuranAyahPage() {
                 </button>
               </div>
 
-              {/* Repeat */}
-              <div className="flex items-center justify-center gap-2">
-                <RotateCcw className="w-3.5 h-3.5 text-surface-500" />
-                <span className="text-xs text-surface-500">Ulangi:</span>
+              <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                <RotateCcw
+                  className="w-3.5 h-3.5 text-surface-500"
+                  aria-hidden="true"
+                />
+                <span className="text-xs text-surface-500 mr-1">Ulangi:</span>
                 {REPEAT_OPTIONS.map((n) => (
                   <button
                     key={n}
+                    type="button"
                     onClick={() => setRepeatCount(n)}
+                    aria-pressed={repeatCount === n}
                     className={cn(
-                      "w-8 h-8 rounded-lg text-xs font-medium transition-colors",
+                      "min-w-9 h-9 px-2 rounded-lg text-xs font-medium transition-colors",
                       repeatCount === n
                         ? "bg-primary-600 text-white"
-                        : "bg-surface-100 text-surface-600 hover:bg-surface-200"
+                        : "bg-surface-100 text-surface-700 hover:bg-surface-200"
                     )}
                   >
                     {n}x
@@ -287,7 +375,7 @@ export default function QuranAyahPage() {
               </div>
 
               {isPlaying && (
-                <p className="text-xs text-center text-surface-500">
+                <p className="text-xs text-center text-surface-500 tabular-nums">
                   Pengulangan {currentRepeat}/{repeatCount}
                 </p>
               )}
@@ -296,9 +384,11 @@ export default function QuranAyahPage() {
             {/* Toggle controls */}
             <div className="flex justify-center gap-2">
               <button
+                type="button"
                 onClick={() => setShowLatin(!showLatin)}
+                aria-pressed={showLatin}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors",
+                  "flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors",
                   showLatin
                     ? "bg-primary-600/15 text-[var(--color-primary-on-surface)]"
                     : "bg-surface-100 text-surface-600 hover:bg-surface-200"
@@ -307,9 +397,11 @@ export default function QuranAyahPage() {
                 Latin
               </button>
               <button
+                type="button"
                 onClick={() => setShowTranslation(!showTranslation)}
+                aria-pressed={showTranslation}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors",
+                  "flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors",
                   showTranslation
                     ? "bg-primary-600/15 text-[var(--color-primary-on-surface)]"
                     : "bg-surface-100 text-surface-600 hover:bg-surface-200"
@@ -324,51 +416,51 @@ export default function QuranAyahPage() {
               </button>
             </div>
 
-            {/* Actions */}
             <AyahActions
               isBookmarked={ayahBookmarked}
               onToggleBookmark={toggleBookmark}
               onCopy={copyAyah}
               onShare={shareAyah}
-              onTafsir={() =>
-                navigate(`/quran/${num}/tafsir`)
-              }
+              onTafsir={() => navigate(`/quran/${num}/tafsir`)}
             />
 
             {/* Ayah navigation */}
-            <div className="flex items-center gap-2 pt-2 pb-4">
+            <div className="flex items-center gap-2 pt-2 pb-2">
               <button
+                type="button"
                 onClick={() => ayahNum > 1 && navigateAyah(ayahNum - 1)}
                 disabled={ayahNum <= 1}
-                className="flex-1 card p-3 flex items-center justify-center gap-1.5 hover:bg-surface-50 transition-colors disabled:opacity-30"
+                className="flex-1 card p-3 flex items-center justify-center gap-1.5 hover:bg-surface-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span className="text-sm font-medium">
-                  Ayat {ayahNum - 1}
+                  {ayahNum > 1 ? `Ayat ${ayahNum - 1}` : "Awal"}
                 </span>
               </button>
 
-              <span className="text-xs font-bold text-primary-700 bg-primary-50 px-3 py-2 rounded-xl">
+              <span className="text-xs font-bold text-[var(--color-primary-on-surface)] bg-primary-600/15 px-3 py-2.5 rounded-xl tabular-nums">
                 {ayahNum}/{surah.numberOfAyahs}
               </span>
 
               <button
+                type="button"
                 onClick={() =>
-                  ayahNum < surah.numberOfAyahs &&
-                  navigateAyah(ayahNum + 1)
+                  ayahNum < surah.numberOfAyahs && navigateAyah(ayahNum + 1)
                 }
                 disabled={ayahNum >= surah.numberOfAyahs}
-                className="flex-1 card p-3 flex items-center justify-center gap-1.5 hover:bg-surface-50 transition-colors disabled:opacity-30"
+                className="flex-1 card p-3 flex items-center justify-center gap-1.5 hover:bg-surface-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span className="text-sm font-medium">
-                  Ayat {ayahNum + 1}
+                  {ayahNum < surah.numberOfAyahs
+                    ? `Ayat ${ayahNum + 1}`
+                    : "Akhir"}
                 </span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Back to surah */}
             <button
+              type="button"
               onClick={() => navigate(`/quran/${num}#ayah-${ayahNum}`)}
               className="w-full py-2.5 rounded-xl bg-surface-100 text-surface-700 text-sm font-medium hover:bg-surface-200 transition-colors text-center"
             >
@@ -377,8 +469,9 @@ export default function QuranAyahPage() {
           </div>
         ) : (
           <ErrorState
-            message={`Ayat ${ayahNum} tidak ditemukan.`}
-            onRetry={fetchSurah}
+            message={`Ayat ${ayahNum} tidak ditemukan dalam surah ini.`}
+            onRetry={() => navigate(`/quran/${num}`)}
+            retryLabel="Kembali ke Surah"
           />
         )}
       </div>

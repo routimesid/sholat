@@ -1,45 +1,22 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, MapPin, Moon, Sun, Monitor, Landmark } from "lucide-react";
+import {
+  ChevronLeft,
+  MapPin,
+  Moon,
+  Sun,
+  Monitor,
+  Landmark,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings.store";
-import { getHijriDate } from "@/lib/aladhan-api";
-import type { HijriDate } from "@/types";
-
-const HIJRI_CACHE_KEY = "ibadah-hijri-cache-v1";
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
-
-function readCachedHijri(): HijriDate | null {
-  try {
-    const raw = sessionStorage.getItem(HIJRI_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { key: string; data: HijriDate };
-    return parsed.key === todayKey() ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeCachedHijri(data: HijriDate) {
-  try {
-    sessionStorage.setItem(
-      HIJRI_CACHE_KEY,
-      JSON.stringify({ key: todayKey(), data })
-    );
-  } catch {
-    // ignore storage errors
-  }
-}
+import { useHijriToday } from "@/hooks/useHijriToday";
 
 interface AppBarProps {
   variant?: "dashboard" | "tab" | "detail";
   title: string;
   subtitle?: string;
   showBack?: boolean;
+  fallbackBackTo?: string;
   rightAction?: React.ReactNode;
   className?: string;
 }
@@ -49,6 +26,7 @@ export function AppBar({
   title,
   subtitle,
   showBack = false,
+  fallbackBackTo = "/",
   rightAction,
   className,
 }: AppBarProps) {
@@ -72,6 +50,7 @@ export function AppBar({
       title={title}
       subtitle={subtitle}
       showBack={showBack}
+      fallbackBackTo={fallbackBackTo}
       rightAction={rightAction}
       className={className}
     />
@@ -81,23 +60,15 @@ export function AppBar({
 /* ── Dashboard variant ─────────────────────────────────────── */
 
 function DashboardBar({ className }: { className?: string }) {
+  const navigate = useNavigate();
   const location = useSettingsStore((s) => s.location);
-  const [hijri, setHijri] = useState<HijriDate | null>(() => readCachedHijri());
+  const { data: hijri } = useHijriToday();
 
-  useEffect(() => {
-    if (hijri) return;
-    let cancelled = false;
-    getHijriDate()
-      .then((data) => {
-        if (cancelled) return;
-        setHijri(data);
-        writeCachedHijri(data);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [hijri]);
+  const locationLabel = location?.city
+    ? location.city
+    : location
+      ? `${location.latitude.toFixed(2)}, ${location.longitude.toFixed(2)}`
+      : "Atur lokasi";
 
   return (
     <header
@@ -105,27 +76,34 @@ function DashboardBar({ className }: { className?: string }) {
         "gradient-header pattern-islamic text-white",
         "sticky top-0 z-(--z-header) safe-top",
         "px-4 pb-3",
-        className,
+        className
       )}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-            <Landmark className="w-5 h-5" />
+      <div className="flex items-center justify-between max-w-2xl mx-auto">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+            <Landmark className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div>
-            <h1 className="text-base font-semibold tracking-tight leading-tight">
+          <div className="min-w-0">
+            <h1 className="text-base font-semibold tracking-tight leading-tight truncate">
               Tuntunan Ibadah
             </h1>
-            <div className="flex items-center gap-2 text-xs text-white/75">
-              <span className="flex items-center gap-0.5">
-                <MapPin className="w-3 h-3" />
-                {location?.city ?? "Memuat..."}
-              </span>
+            <div className="flex items-center gap-1.5 text-xs text-white/90 flex-wrap">
+              <button
+                type="button"
+                onClick={() => navigate("/pengaturan/lokasi")}
+                className="inline-flex items-center gap-0.5 hover:underline focus-visible:outline-white truncate max-w-[140px]"
+                aria-label={`Lokasi saat ini: ${locationLabel}. Ketuk untuk ubah lokasi`}
+              >
+                <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">{locationLabel}</span>
+              </button>
               {hijri && (
                 <>
-                  <span className="text-white/40">·</span>
-                  <span>
+                  <span className="text-white/60" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="truncate">
                     {hijri.day} {hijri.monthName} {hijri.year} H
                   </span>
                 </>
@@ -159,10 +137,10 @@ function TabBar({
         "sticky top-0 z-(--z-header) safe-top",
         "bg-elevated border-b border-surface-200",
         "px-4 pb-3",
-        className,
+        className
       )}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between max-w-2xl mx-auto">
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-bold text-surface-900 truncate">
             {title}
@@ -186,44 +164,58 @@ function DetailBar({
   title,
   subtitle,
   showBack,
+  fallbackBackTo,
   rightAction,
   className,
 }: {
   title: string;
   subtitle?: string;
   showBack?: boolean;
+  fallbackBackTo: string;
   rightAction?: React.ReactNode;
   className?: string;
 }) {
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    // Support direct deep links where history has no prior in-app entry
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(fallbackBackTo);
+    }
+  };
 
   return (
     <header
       className={cn(
         "sticky top-0 z-(--z-header) safe-top",
         "bg-elevated border-b border-surface-200",
-        "flex items-center gap-3 px-4 pb-3",
-        className,
+        "px-4 pb-3",
+        className
       )}
     >
-      {showBack && (
-        <button
-          onClick={() => navigate(-1)}
-          className="w-8 h-8 -ml-1 flex items-center justify-center rounded-lg hover:bg-surface-100 transition-colors"
-          aria-label="Kembali"
-        >
-          <ChevronLeft className="w-5 h-5 text-surface-700" />
-        </button>
-      )}
-      <div className="flex-1 min-w-0">
-        <h2 className="text-base font-semibold text-surface-900 truncate">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="text-xs text-surface-500 truncate">{subtitle}</p>
+      <div className="flex items-center gap-2 max-w-2xl mx-auto">
+        {showBack && (
+          <button
+            type="button"
+            onClick={handleBack}
+            className="w-10 h-10 -ml-2 flex items-center justify-center rounded-xl hover:bg-surface-100 transition-colors shrink-0"
+            aria-label="Kembali"
+          >
+            <ChevronLeft className="w-5 h-5 text-surface-700" />
+          </button>
         )}
+        <div className="flex-1 min-w-0">
+          <h1 className="text-base font-semibold text-surface-900 truncate">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="text-xs text-surface-500 truncate">{subtitle}</p>
+          )}
+        </div>
+        {rightAction && <div className="shrink-0">{rightAction}</div>}
       </div>
-      {rightAction && <div>{rightAction}</div>}
     </header>
   );
 }
@@ -241,26 +233,26 @@ function ThemeToggle({ variant }: { variant: "dashboard" | "tab" }) {
   };
 
   const isDashboard = variant === "dashboard";
-  const iconClass = cn("w-4 h-4", !isDashboard && "text-surface-600");
+  const iconClass = cn("w-4.5 h-4.5", !isDashboard && "text-surface-600");
 
-  const Icon =
-    theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
+  const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
 
   const label =
     theme === "dark"
       ? "Mode gelap (klik untuk terang)"
       : theme === "light"
-      ? "Mode terang (klik untuk sistem)"
-      : "Mengikuti sistem (klik untuk gelap)";
+        ? "Mode terang (klik untuk sistem)"
+        : "Mengikuti sistem (klik untuk gelap)";
 
   return (
     <button
+      type="button"
       onClick={toggle}
       className={cn(
-        "w-8 h-8 rounded-full flex items-center justify-center transition-colors",
+        "w-10 h-10 rounded-full flex items-center justify-center transition-colors shrink-0",
         isDashboard
           ? "bg-white/15 hover:bg-white/25"
-          : "hover:bg-surface-100 text-surface-600",
+          : "hover:bg-surface-100 text-surface-600"
       )}
       aria-label={label}
       title={label}

@@ -1,36 +1,43 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 
-export function useCountdown(targetTime: Date | null) {
-  const [remaining, setRemaining] = useState<number>(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
+interface UseCountdownOptions {
+  /** Called once when the target time is reached */
+  onComplete?: () => void;
+}
 
-  const calculateRemaining = useCallback(() => {
-    if (!targetTime) return 0;
-    return Math.max(
-      0,
-      Math.floor((targetTime.getTime() - Date.now()) / 1000)
-    );
-  }, [targetTime]);
+export function useCountdown(
+  targetTime: Date | null,
+  options?: UseCountdownOptions
+) {
+  const targetMs = targetTime ? targetTime.getTime() : null;
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const completedTargetRef = useRef<number | null>(null);
+  const onCompleteRef = useRef(options?.onComplete);
 
   useEffect(() => {
-    if (!targetTime) {
-      setRemaining(0);
-      return;
-    }
+    onCompleteRef.current = options?.onComplete;
+  }, [options?.onComplete]);
 
-    setRemaining(calculateRemaining());
-    intervalRef.current = setInterval(() => {
-      const r = calculateRemaining();
-      setRemaining(r);
-      if (r <= 0 && intervalRef.current) {
-        clearInterval(intervalRef.current);
+  useEffect(() => {
+    if (targetMs === null) return;
+
+    const tick = () => {
+      const current = Date.now();
+      setNowMs(current);
+      if (current >= targetMs && completedTargetRef.current !== targetMs) {
+        completedTargetRef.current = targetMs;
+        onCompleteRef.current?.();
       }
-    }, 1000);
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [targetTime, calculateRemaining]);
+
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [targetMs]);
+
+  // Use Math.ceil so remaining stays >= 1s until Date.now() actually passes targetMs
+  // (prevents freezing at 00:00 up to 999ms before the prayer transition).
+  const remaining =
+    targetMs === null ? 0 : Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
 
   const hours = Math.floor(remaining / 3600);
   const minutes = Math.floor((remaining % 3600) / 60);
@@ -41,5 +48,5 @@ export function useCountdown(targetTime: Date | null) {
       ? `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
       : `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
-  return { remaining, hours, minutes, seconds, formatted };
+  return { remaining, hours, minutes, seconds, formatted, nowMs };
 }

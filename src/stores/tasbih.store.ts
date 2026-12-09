@@ -13,6 +13,7 @@ interface TasbihState {
   setPreset: (preset: TasbihPreset) => void;
   setTargetCount: (count: number) => void;
   saveToHistory: () => void;
+  clearHistory: () => void;
 }
 
 const DEFAULT_PRESETS: TasbihPreset[] = [
@@ -54,8 +55,7 @@ const DEFAULT_PRESETS: TasbihPreset[] = [
   {
     id: "shalawat",
     name: "Shalawat",
-    arabic:
-      "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
+    arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
     target: 100,
     description: "Shalawat atas Nabi Muhammad ﷺ",
   },
@@ -70,15 +70,15 @@ export const useTasbihStore = create<TasbihState>()(
       presets: DEFAULT_PRESETS,
       history: [],
 
-      increment: () =>
-        set((state) => ({ count: state.count + 1 })),
+      increment: () => set((state) => ({ count: state.count + 1 })),
 
       reset: () => set({ count: 0 }),
 
       setPreset: (preset) =>
         set({ activePreset: preset, targetCount: preset.target, count: 0 }),
 
-      setTargetCount: (targetCount) => set({ targetCount }),
+      setTargetCount: (targetCount) =>
+        set({ targetCount: Math.max(1, Math.min(10000, targetCount)) }),
 
       saveToHistory: () => {
         const { count, activePreset } = get();
@@ -91,11 +91,17 @@ export const useTasbihStore = create<TasbihState>()(
           }));
         }
       },
+
+      clearHistory: () => set({ history: [] }),
     }),
     {
       name: "ibadah-tasbih",
+      // Persist live count/target/preset so closing PWA mid-dzikir doesn't lose progress;
+      // keep presets sourced from code defaults so future preset updates take effect.
       partialize: (state) => ({
-        presets: state.presets,
+        count: state.count,
+        targetCount: state.targetCount,
+        activePreset: state.activePreset,
         history: state.history,
       }),
     }

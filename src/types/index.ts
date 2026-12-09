@@ -44,13 +44,17 @@ export interface LocationData {
 
 export type SholatType = "wajib" | "sunnah";
 
-export interface SholatGuide {
+export interface SholatGuideMeta {
   id: string;
   name: string;
   type: SholatType;
   description: string;
   rakaat: number;
+  rakaatLabel?: string;
   icon: string;
+}
+
+export interface SholatGuide extends SholatGuideMeta {
   steps: SholatStep[];
 }
 
@@ -173,7 +177,13 @@ export interface TasbihPreset {
 
 // ---- Bookmark ----
 
-export type BookmarkType = "quran" | "dzikir" | "doa" | "sholat" | "tahlil";
+export type BookmarkType =
+  | "quran"
+  | "dzikir"
+  | "doa"
+  | "sholat"
+  | "tahlil"
+  | "hadits";
 
 export interface Bookmark {
   id: string;
@@ -197,6 +207,8 @@ export interface HijriDate {
   weekday: string;
   weekdayAr: string;
   holidays: string[];
+  gregorianDate?: string;
+  gregorianWeekdayIndex?: number; // 0 = Sunday .. 6 = Saturday
 }
 
 // ---- Zakat ----
@@ -232,6 +244,7 @@ export interface AppSettings {
   notificationsEnabled: boolean;
   location: LocationData | null;
   ramadanMode: "auto" | "on" | "off";
+  selectedQari: string;
   hasCompletedOnboarding: boolean;
 }
 

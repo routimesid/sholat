@@ -14,12 +14,16 @@ export interface Step {
   readings: Reading[];
 }
 
-export interface SholatGuide {
+export interface SholatGuideMeta {
   id: string;
   name: string;
   type: "wajib" | "sunnah";
   description: string;
   rakaat: number;
+  rakaatLabel?: string;
   icon: string;
+}
+
+export interface SholatGuide extends SholatGuideMeta {
   steps?: Step[];
 }

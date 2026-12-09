@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   Play,
   Pause,
@@ -22,68 +23,89 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { SurahNavigator } from "@/components/quran/SurahNavigator";
 import { JumpToAyahModal } from "@/components/quran/JumpToAyahModal";
-import { cn } from "@/lib/utils";
-
-const hasShareApi = typeof navigator !== "undefined" && !!navigator.share;
+import { cn, copyToClipboard, shareContent, stripHtmlTags } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings.store";
 import { useBookmarkStore } from "@/stores/bookmark.store";
 import { useLastReadStore } from "@/stores/last-read.store";
-import { useToast } from "@/components/ui/Toast";
+import { useToast } from "@/components/ui/toast-context";
 import { getSurahDetail } from "@/lib/quran-api";
-import { QARI_LIST, DEFAULT_QARI_ID, getAyahAudioUrl } from "@/lib/quran-audio";
-import type { QuranSurahDetail } from "@/types";
+import { QARI_LIST, getAyahAudioCandidates } from "@/lib/quran-audio";
 
-const QARI_NAMES: Record<string, string> = Object.fromEntries(
-  QARI_LIST.map((q) => [q.id, q.name])
-);
-
-const DEFAULT_QARI = DEFAULT_QARI_ID;
+const hasShareApi = typeof navigator !== "undefined" && !!navigator.share;
 
 export default function QuranSurahPage() {
   const { surahNumber } = useParams<{ surahNumber: string }>();
   const navigate = useNavigate();
+
   const showLatin = useSettingsStore((s) => s.showLatin);
   const showTranslation = useSettingsStore((s) => s.showTranslation);
   const setShowLatin = useSettingsStore((s) => s.setShowLatin);
   const setShowTranslation = useSettingsStore((s) => s.setShowTranslation);
+  const selectedQari = useSettingsStore((s) => s.selectedQari);
+  const setSelectedQari = useSettingsStore((s) => s.setSelectedQari);
+
   const { addBookmark, removeBookmark, isBookmarked, bookmarks } =
     useBookmarkStore();
   const setLastRead = useLastReadStore((s) => s.setLastRead);
   const toast = useToast();
 
-  const [surah, setSurah] = useState<QuranSurahDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const num = Number(surahNumber ?? "1");
+  const isValidSurah = Number.isInteger(num) && num >= 1 && num <= 114;
+
+  const {
+    data: surah,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["quran-surah", num],
+    queryFn: ({ signal }) => getSurahDetail(num, signal),
+    enabled: isValidSurah,
+    staleTime: 1000 * 60 * 60 * 24,
+    gcTime: 1000 * 60 * 60 * 24 * 7,
+  });
+
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
-  const [selectedQari, setSelectedQari] = useState(DEFAULT_QARI);
   const [continuousPlay, setContinuousPlay] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [showJumpModal, setShowJumpModal] = useState(false);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const num = parseInt(surahNumber ?? "1", 10);
-
-  const fetchSurah = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await getSurahDetail(num);
-      setSurah(data);
-    } catch {
-      setError("Gagal memuat surah. Periksa koneksi internet.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [num]);
+  const continuousPlayRef = useRef(continuousPlay);
+  const toastRef = useRef(toast);
+  const playAyahRef = useRef<(ayahNum: number) => void>(() => {});
 
   useEffect(() => {
-    fetchSurah();
+    continuousPlayRef.current = continuousPlay;
+  }, [continuousPlay]);
+
+  useEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
+
+  const stopAudio = useCallback(() => {
+    const prev = audioRef.current;
+    if (prev) {
+      prev.onended = null;
+      prev.onerror = null;
+      prev.pause();
+      audioRef.current = null;
+    }
     setPlayingAyah(null);
-    setContinuousPlay(false);
+  }, []);
+
+  // Cleanup audio on surah change or unmount
+  useEffect(() => {
     return () => {
-      audioRef.current?.pause();
+      const prev = audioRef.current;
+      if (prev) {
+        prev.onended = null;
+        prev.onerror = null;
+        prev.pause();
+        audioRef.current = null;
+      }
     };
-  }, [fetchSurah]);
+  }, [num]);
 
   // Scroll to ayah from hash (e.g., from last-read link)
   useEffect(() => {
@@ -92,7 +114,11 @@ export default function QuranSurahPage() {
     if (hash.startsWith("#ayah-")) {
       const el = document.getElementById(hash.slice(1));
       if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+        const t = setTimeout(
+          () => el.scrollIntoView({ behavior: "smooth", block: "center" }),
+          120
+        );
+        return () => clearTimeout(t);
       }
     }
   }, [surah, isLoading]);
@@ -102,59 +128,85 @@ export default function QuranSurahPage() {
       if (!surah) return;
       const ayah = surah.ayahs.find((a) => a.numberInSurah === ayahNum);
       if (!ayah) return;
-      const audioUrl = getAyahAudioUrl(surah.number, ayahNum, selectedQari);
 
-      // Stop & detach previous audio cleanly to prevent dangling listeners.
-      const prev = audioRef.current;
-      if (prev) {
-        prev.onended = null;
-        prev.onerror = null;
-        prev.pause();
+      const candidates = getAyahAudioCandidates(
+        surah.number,
+        ayahNum,
+        selectedQari,
+        ayah.audio
+      );
+      if (candidates.length === 0) {
+        toastRef.current.show("Audio tidak tersedia untuk ayat ini.", "error");
+        return;
       }
 
-      const audio = new Audio(audioUrl);
-      audioRef.current = audio;
+      stopAudio();
       setPlayingAyah(ayahNum);
-
-      // Track last read
       setLastRead({
         surahNumber: surah.number,
         surahName: surah.name,
         ayahNumber: ayahNum,
       });
 
-      audio.play().catch(() => {
-        setPlayingAyah(null);
-        toast.show("Gagal memutar audio. Periksa koneksi internet.", "error");
-      });
-      audio.onended = () => {
-        if (continuousPlay && surah) {
-          const nextAyah = ayahNum + 1;
-          if (nextAyah <= surah.numberOfAyahs) {
-            playAyah(nextAyah);
-            // Auto-scroll to next ayah
-            const el = document.getElementById(`ayah-${nextAyah}`);
-            if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      let failedAlready = false;
+
+      const tryCandidate = (index: number) => {
+        if (index >= candidates.length) {
+          if (!failedAlready) {
+            failedAlready = true;
+            setPlayingAyah(null);
+            toastRef.current.show(
+              "Gagal memutar audio. Periksa koneksi internet.",
+              "error"
+            );
+          }
+          return;
+        }
+
+        const audio = new Audio(candidates[index]);
+        audioRef.current = audio;
+
+        audio.onended = () => {
+          if (continuousPlayRef.current && surah) {
+            const nextAyah = ayahNum + 1;
+            if (nextAyah <= surah.numberOfAyahs) {
+              playAyahRef.current(nextAyah);
+              const el = document.getElementById(`ayah-${nextAyah}`);
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else {
+              setPlayingAyah(null);
+              setContinuousPlay(false);
+            }
           } else {
             setPlayingAyah(null);
-            setContinuousPlay(false);
           }
-        } else {
-          setPlayingAyah(null);
-        }
+        };
+
+        let advanced = false;
+        const onFail = () => {
+          if (advanced || audioRef.current !== audio) return;
+          advanced = true;
+          audio.onended = null;
+          audio.onerror = null;
+          tryCandidate(index + 1);
+        };
+
+        audio.onerror = onFail;
+        audio.play().catch(onFail);
       };
-      audio.onerror = () => {
-        setPlayingAyah(null);
-        toast.show("Gagal memutar audio. Periksa koneksi internet.", "error");
-      };
+
+      tryCandidate(0);
     },
-    [surah, selectedQari, continuousPlay, setLastRead],
+    [surah, selectedQari, setLastRead, stopAudio]
   );
+
+  useEffect(() => {
+    playAyahRef.current = playAyah;
+  }, [playAyah]);
 
   const toggleAudio = (ayahNum: number) => {
     if (playingAyah === ayahNum) {
-      audioRef.current?.pause();
-      setPlayingAyah(null);
+      stopAudio();
       return;
     }
     playAyah(ayahNum);
@@ -163,8 +215,10 @@ export default function QuranSurahPage() {
   const toggleBookmark = () => {
     if (!surah) return;
     const refId = `quran-${surah.number}`;
-    if (isBookmarked(refId)) {
-      const bm = bookmarks.find((b) => b.referenceId === refId);
+    if (isBookmarked(refId, "quran")) {
+      const bm = bookmarks.find(
+        (b) => b.type === "quran" && b.referenceId === refId
+      );
       if (bm) removeBookmark(bm.id);
       toast.show("Bookmark surah dihapus", "info");
     } else {
@@ -178,14 +232,16 @@ export default function QuranSurahPage() {
     }
   };
 
-  const bookmarked = surah ? isBookmarked(`quran-${surah.number}`) : false;
+  const bookmarked = surah ? isBookmarked(`quran-${surah.number}`, "quran") : false;
 
   const toggleAyahBookmark = (ayahNumberInSurah: number) => {
     if (!surah) return;
     const refId = `quran-${surah.number}-${ayahNumberInSurah}`;
     const ayah = surah.ayahs.find((a) => a.numberInSurah === ayahNumberInSurah);
-    if (isBookmarked(refId)) {
-      const bm = bookmarks.find((b) => b.referenceId === refId);
+    if (isBookmarked(refId, "quran")) {
+      const bm = bookmarks.find(
+        (b) => b.type === "quran" && b.referenceId === refId
+      );
       if (bm) removeBookmark(bm.id);
       toast.show(`Bookmark ayat ${ayahNumberInSurah} dihapus`, "info");
     } else {
@@ -201,7 +257,7 @@ export default function QuranSurahPage() {
     }
   };
 
-  const copyAyah = (ayahNumberInSurah: number) => {
+  const copyAyah = async (ayahNumberInSurah: number) => {
     if (!surah) return;
     const ayah = surah.ayahs.find((a) => a.numberInSurah === ayahNumberInSurah);
     if (!ayah) return;
@@ -214,66 +270,73 @@ export default function QuranSurahPage() {
       "",
       `— ${surah.name} : ${ayahNumberInSurah}`,
     ].join("\n");
-    navigator.clipboard
-      .writeText(text)
-      .then(() => toast.show("Ayat disalin"))
-      .catch(() => toast.show("Gagal menyalin", "error"));
+    const ok = await copyToClipboard(text);
+    toast.show(ok ? "Ayat disalin" : "Gagal menyalin ayat", ok ? "success" : "error");
   };
 
   const shareAyah = async (ayahNumberInSurah: number) => {
-    if (!surah || !navigator.share) return;
+    if (!surah) return;
     const ayah = surah.ayahs.find((a) => a.numberInSurah === ayahNumberInSurah);
     if (!ayah) return;
-    try {
-      await navigator.share({
-        title: `${surah.name} : ${ayahNumberInSurah}`,
-        text: `${ayah.text}\n\n"${ayah.translation}"\n\n— ${surah.name} : ${ayahNumberInSurah}`,
-      });
-    } catch {
-      // User cancelled
-    }
+    await shareContent({
+      title: `${surah.name} : ${ayahNumberInSurah}`,
+      text: `${ayah.text}\n\n"${ayah.translation}"\n\n— ${surah.name} : ${ayahNumberInSurah}`,
+    });
   };
 
   const jumpToAyah = (ayahNumberInSurah: number) => {
     const el = document.getElementById(`ayah-${ayahNumberInSurah}`);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("ring-2", "ring-primary-500/40");
-      setTimeout(() => el.classList.remove("ring-2", "ring-primary-500/40"), 2000);
+      el.classList.add("ring-2", "ring-primary-500/60");
+      setTimeout(
+        () => el.classList.remove("ring-2", "ring-primary-500/60"),
+        2000
+      );
     }
+  };
+
+  const handleNavigateSurah = (targetNum: number) => {
+    stopAudio();
+    setContinuousPlay(false);
+    setShowInfo(false);
+    navigate(`/quran/${targetNum}`);
   };
 
   return (
     <div className="animate-fade-in">
       <AppBar
         variant="detail"
-        title={surah?.name ?? `Surah ${num}`}
+        title={surah?.name ?? (isValidSurah ? `Surah ${num}` : "Surah Tidak Valid")}
         subtitle={
           surah
             ? `${surah.nameTranslation} · ${surah.numberOfAyahs} Ayat`
             : undefined
         }
         showBack
+        fallbackBackTo="/quran"
         rightAction={
           surah && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
+                type="button"
                 onClick={() => navigate(`/quran/${surah.number}/tafsir`)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-100 transition-colors"
-                aria-label="Tafsir"
+                className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-surface-100 transition-colors"
+                aria-label="Baca tafsir surah"
                 title="Tafsir"
               >
-                <BookOpenText className="w-5 h-5 text-surface-500" />
+                <BookOpenText className="w-5 h-5 text-surface-600" />
               </button>
               <button
+                type="button"
                 onClick={toggleBookmark}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-100 transition-colors"
-                aria-label={bookmarked ? "Hapus bookmark" : "Tambah bookmark"}
+                className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-surface-100 transition-colors"
+                aria-label={bookmarked ? "Hapus bookmark surah" : "Simpan bookmark surah"}
               >
                 {bookmarked ? (
                   <BookmarkCheck className="w-5 h-5 text-[var(--color-primary-on-surface)]" />
                 ) : (
-                  <Bookmark className="w-5 h-5 text-surface-400" />
+                  <Bookmark className="w-5 h-5 text-surface-500" />
                 )}
               </button>
             </div>
@@ -281,20 +344,20 @@ export default function QuranSurahPage() {
         }
       />
 
-      {/* Surah Navigator (sticky) */}
       {surah && (
         <SurahNavigator
           currentNumber={surah.number}
           prevSurah={surah.prevSurah}
           nextSurah={surah.nextSurah}
-          onNavigate={(n) => navigate(`/quran/${n}`)}
+          onNavigate={handleNavigateSurah}
+          onJumpToSurah={() => navigate("/quran")}
         />
       )}
 
-      {/* Jump to Ayah Modal */}
       {surah && (
         <JumpToAyahModal
           totalAyahs={surah.numberOfAyahs}
+          currentAyah={playingAyah ?? 1}
           isOpen={showJumpModal}
           onClose={() => setShowJumpModal(false)}
           onJump={jumpToAyah}
@@ -302,15 +365,28 @@ export default function QuranSurahPage() {
       )}
 
       <div className="px-4 py-4">
-        {isLoading ? (
+        {!isValidSurah ? (
+          <ErrorState
+            message="Nomor surah tidak valid (harus 1 sampai 114)."
+            onRetry={() => navigate("/quran")}
+            retryLabel="Kembali ke Daftar Surah"
+          />
+        ) : isLoading ? (
           <LoadingSpinner className="py-12" text="Memuat surah..." />
         ) : error ? (
-          <ErrorState message={error} onRetry={fetchSurah} />
+          <ErrorState
+            message="Gagal memuat surah. Periksa koneksi internet."
+            onRetry={() => refetch()}
+          />
         ) : surah ? (
           <div className="space-y-3">
             {/* Surah Info Card */}
             <div className="card p-4 text-center">
-              <p className="font-arabic text-2xl text-[var(--color-primary-on-surface)] mb-1">
+              <p
+                dir="rtl"
+                lang="ar"
+                className="font-arabic text-2xl text-[var(--color-primary-on-surface)] mb-1"
+              >
                 {surah.nameArabic}
               </p>
               <p className="text-sm font-semibold text-surface-900">
@@ -322,20 +398,19 @@ export default function QuranSurahPage() {
                 {surah.numberOfAyahs} Ayat
               </p>
 
-              {/* Description toggle */}
               {surah.description && (
                 <div className="mt-2">
                   <button
+                    type="button"
                     onClick={() => setShowInfo(!showInfo)}
-                    className="text-xs text-primary-600 hover:underline"
+                    className="text-xs font-medium text-[var(--color-primary-on-surface)] hover:underline py-1 px-2"
                   >
                     {showInfo ? "Sembunyikan info" : "Lihat info surah"}
                   </button>
                   {showInfo && (
-                    <p
-                      className="text-xs text-surface-600 leading-relaxed mt-2 text-left"
-                      dangerouslySetInnerHTML={{ __html: surah.description }}
-                    />
+                    <p className="text-xs text-surface-600 leading-relaxed mt-2 text-left whitespace-pre-line">
+                      {stripHtmlTags(surah.description)}
+                    </p>
                   )}
                 </div>
               )}
@@ -344,27 +419,28 @@ export default function QuranSurahPage() {
             {/* Controls Bar */}
             <div className="card p-3">
               <div className="flex items-center gap-2 flex-wrap">
-                {/* Qari selector */}
                 <select
                   value={selectedQari}
                   onChange={(e) => setSelectedQari(e.target.value)}
-                  className="flex-1 min-w-0 text-xs bg-surface-50 border border-surface-200 rounded-lg px-2 py-1.5 text-surface-700 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  aria-label="Pilih Qari murottal"
+                  className="flex-1 min-w-[160px] text-xs bg-surface-100 border border-surface-200 rounded-lg px-2.5 py-2 text-surface-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
                 >
-                  {Object.entries(QARI_NAMES).map(([key, name]) => (
-                    <option key={key} value={key}>
-                      {name}
+                  {QARI_LIST.map((q) => (
+                    <option key={q.id} value={q.id}>
+                      {q.name}
                     </option>
                   ))}
                 </select>
 
-                {/* Continuous play */}
                 <button
+                  type="button"
                   onClick={() => setContinuousPlay(!continuousPlay)}
+                  aria-pressed={continuousPlay}
                   className={cn(
-                    "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                    "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors",
                     continuousPlay
                       ? "bg-primary-600 text-white"
-                      : "bg-surface-100 text-surface-600 hover:bg-surface-200",
+                      : "bg-surface-100 text-surface-700 hover:bg-surface-200"
                   )}
                   title="Putar otomatis ke ayat berikutnya"
                 >
@@ -372,30 +448,30 @@ export default function QuranSurahPage() {
                   Auto
                 </button>
 
-                {/* Toggle Latin */}
                 <button
+                  type="button"
                   onClick={() => setShowLatin(!showLatin)}
+                  aria-pressed={showLatin}
                   className={cn(
-                    "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                    "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors",
                     showLatin
                       ? "bg-primary-600/15 text-[var(--color-primary-on-surface)]"
-                      : "bg-surface-100 text-surface-600 hover:bg-surface-200",
+                      : "bg-surface-100 text-surface-700 hover:bg-surface-200"
                   )}
-                  title={showLatin ? "Sembunyikan latin" : "Tampilkan latin"}
                 >
                   Latin
                 </button>
 
-                {/* Toggle Translation */}
                 <button
+                  type="button"
                   onClick={() => setShowTranslation(!showTranslation)}
+                  aria-pressed={showTranslation}
                   className={cn(
-                    "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                    "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors",
                     showTranslation
                       ? "bg-primary-600/15 text-[var(--color-primary-on-surface)]"
-                      : "bg-surface-100 text-surface-600 hover:bg-surface-200",
+                      : "bg-surface-100 text-surface-700 hover:bg-surface-200"
                   )}
-                  title={showTranslation ? "Sembunyikan terjemahan" : "Tampilkan terjemahan"}
                 >
                   {showTranslation ? (
                     <Eye className="w-3.5 h-3.5" />
@@ -405,21 +481,19 @@ export default function QuranSurahPage() {
                   Arti
                 </button>
 
-                {/* Jump to Ayah */}
                 <button
+                  type="button"
                   onClick={() => setShowJumpModal(true)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-100 text-surface-600 hover:bg-surface-200 transition-colors"
-                  title="Lompat ke ayat"
+                  className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium bg-surface-100 text-surface-700 hover:bg-surface-200 transition-colors"
                 >
                   <Hash className="w-3.5 h-3.5" />
                   Ayat
                 </button>
 
-                {/* Mode Per-Ayat */}
                 <button
+                  type="button"
                   onClick={() => navigate(`/quran/${surah.number}/ayah/1`)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-accent-100 text-accent-700 hover:bg-accent-200 transition-colors"
-                  title="Buka mode per-ayat"
+                  className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium bg-accent-500/15 text-[var(--color-accent-on-surface)] hover:bg-accent-500/25 transition-colors"
                 >
                   <Layers className="w-3.5 h-3.5" />
                   Per-Ayat
@@ -427,128 +501,152 @@ export default function QuranSurahPage() {
               </div>
             </div>
 
-            {/* Bismillah for non-At-Taubah */}
-            {surah.number !== 9 && (
+            {/* Bismillah — omit on Al-Fatihah (ayah 1 IS Bismillah) and At-Taubah (no Bismillah) */}
+            {surah.number !== 1 && surah.number !== 9 && (
               <div className="text-center py-4">
-                <p className="font-arabic text-2xl text-[var(--color-primary-on-surface)]">
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="font-arabic text-2xl text-[var(--color-primary-on-surface)]"
+                >
                   بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
                 </p>
               </div>
             )}
 
             {/* Ayahs */}
-            {surah.ayahs.map((ayah) => (
-              <div
-                key={ayah.numberInSurah}
-                id={`ayah-${ayah.numberInSurah}`}
-                className={cn(
-                  "card p-4",
-                  playingAyah === ayah.numberInSurah &&
-                    "ring-2 ring-primary-500/40",
-                )}
-              >
-                {/* Ayah header */}
-                <div className="flex items-center justify-between mb-3">
-                  <div className="w-8 h-8 rounded-full bg-primary-600/15 flex items-center justify-center">
-                    <span className="text-xs font-bold text-[var(--color-primary-on-surface)]">
-                      {ayah.numberInSurah}
-                    </span>
-                  </div>
+            {surah.ayahs.map((ayah) => {
+              const ayahBookmarked = isBookmarked(
+                `quran-${surah.number}-${ayah.numberInSurah}`,
+                "quran"
+              );
+              const isThisPlaying = playingAyah === ayah.numberInSurah;
 
-                  <div className="flex items-center gap-1">
-                    {/* Bookmark ayat */}
-                    <button
-                      onClick={() => toggleAyahBookmark(ayah.numberInSurah)}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
-                      title={isBookmarked(`quran-${surah.number}-${ayah.numberInSurah}`) ? "Hapus bookmark ayat" : "Bookmark ayat"}
-                    >
-                      {isBookmarked(`quran-${surah.number}-${ayah.numberInSurah}`) ? (
-                        <BookmarkCheck className="w-3.5 h-3.5 text-[var(--color-primary-on-surface)]" />
-                      ) : (
-                        <Bookmark className="w-3.5 h-3.5 text-surface-400" />
-                      )}
-                    </button>
+              return (
+                <div
+                  key={ayah.numberInSurah}
+                  id={`ayah-${ayah.numberInSurah}`}
+                  className={cn(
+                    "card p-4 transition-shadow",
+                    isThisPlaying && "ring-2 ring-primary-600/50"
+                  )}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 rounded-full bg-primary-600/15 flex items-center justify-center">
+                      <span className="text-xs font-bold text-[var(--color-primary-on-surface)] tabular-nums">
+                        {ayah.numberInSurah}
+                      </span>
+                    </div>
 
-                    {/* Copy */}
-                    <button
-                      onClick={() => copyAyah(ayah.numberInSurah)}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
-                      title="Salin ayat"
-                    >
-                      <Copy className="w-3.5 h-3.5 text-surface-400" />
-                    </button>
-
-                    {/* Share */}
-                    {hasShareApi && (
+                    <div className="flex items-center gap-1">
                       <button
-                        onClick={() => shareAyah(ayah.numberInSurah)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
-                        title="Bagikan ayat"
+                        type="button"
+                        onClick={() => toggleAyahBookmark(ayah.numberInSurah)}
+                        className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
+                        aria-label={
+                          ayahBookmarked
+                            ? `Hapus bookmark ayat ${ayah.numberInSurah}`
+                            : `Bookmark ayat ${ayah.numberInSurah}`
+                        }
+                        title={
+                          ayahBookmarked
+                            ? "Hapus bookmark ayat"
+                            : "Bookmark ayat"
+                        }
                       >
-                        <Share2 className="w-3.5 h-3.5 text-surface-400" />
+                        {ayahBookmarked ? (
+                          <BookmarkCheck className="w-4 h-4 text-[var(--color-primary-on-surface)]" />
+                        ) : (
+                          <Bookmark className="w-4 h-4 text-surface-500" />
+                        )}
                       </button>
-                    )}
 
-                    {/* Mode per-ayat */}
-                    <button
-                      onClick={() => navigate(`/quran/${surah.number}/ayah/${ayah.numberInSurah}`)}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
-                      title="Buka mode per-ayat"
-                    >
-                      <Layers className="w-3.5 h-3.5 text-surface-400" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => copyAyah(ayah.numberInSurah)}
+                        className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
+                        aria-label={`Salin ayat ${ayah.numberInSurah}`}
+                        title="Salin ayat"
+                      >
+                        <Copy className="w-4 h-4 text-surface-500" />
+                      </button>
 
-                    {/* Audio */}
-                    <button
-                      onClick={() => toggleAudio(ayah.numberInSurah)}
-                      className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center transition-colors",
-                        playingAyah === ayah.numberInSurah
-                          ? "bg-primary-600 text-white"
-                          : "bg-surface-100 text-surface-600 hover:bg-surface-200",
+                      {hasShareApi && (
+                        <button
+                          type="button"
+                          onClick={() => shareAyah(ayah.numberInSurah)}
+                          className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
+                          aria-label={`Bagikan ayat ${ayah.numberInSurah}`}
+                          title="Bagikan ayat"
+                        >
+                          <Share2 className="w-4 h-4 text-surface-500" />
+                        </button>
                       )}
-                      aria-label={
-                        playingAyah === ayah.numberInSurah
-                          ? "Jeda audio"
-                          : "Putar audio"
-                      }
-                    >
-                      {playingAyah === ayah.numberInSurah ? (
-                        <Pause className="w-3.5 h-3.5" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5 ml-0.5" />
-                      )}
-                    </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `/quran/${surah.number}/ayah/${ayah.numberInSurah}`
+                          )
+                        }
+                        className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-surface-100 transition-colors"
+                        aria-label={`Buka ayat ${ayah.numberInSurah} dalam mode per-ayat`}
+                        title="Buka mode per-ayat"
+                      >
+                        <Layers className="w-4 h-4 text-surface-500" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleAudio(ayah.numberInSurah)}
+                        className={cn(
+                          "w-9 h-9 rounded-full flex items-center justify-center transition-colors",
+                          isThisPlaying
+                            ? "bg-primary-600 text-white"
+                            : "bg-surface-100 text-surface-700 hover:bg-surface-200"
+                        )}
+                        aria-label={
+                          isThisPlaying
+                            ? `Jeda audio ayat ${ayah.numberInSurah}`
+                            : `Putar audio ayat ${ayah.numberInSurah}`
+                        }
+                      >
+                        {isThisPlaying ? (
+                          <Pause className="w-4 h-4" />
+                        ) : (
+                          <Play className="w-4 h-4 ml-0.5" />
+                        )}
+                      </button>
+                    </div>
                   </div>
+
+                  <ArabicText text={ayah.text} className="mb-3 py-1" />
+
+                  {showLatin && ayah.latin && (
+                    <p className="text-sm text-[var(--color-primary-on-surface)] italic leading-relaxed mb-2">
+                      {ayah.latin}
+                    </p>
+                  )}
+
+                  {showTranslation && ayah.translation && (
+                    <p className="text-sm text-surface-600 leading-relaxed border-t border-surface-200 pt-3">
+                      {ayah.translation}
+                    </p>
+                  )}
                 </div>
-
-                {/* Arabic text */}
-                <ArabicText text={ayah.text} className="mb-3 py-1" />
-
-                {/* Latin transliteration */}
-                {showLatin && ayah.latin && (
-                  <p className="text-sm text-primary-700 dark:text-primary-300 italic leading-relaxed mb-2">
-                    {ayah.latin}
-                  </p>
-                )}
-
-                {/* Translation */}
-                {showTranslation && ayah.translation && (
-                  <p className="text-sm text-surface-600 leading-relaxed border-t border-surface-200 pt-3">
-                    {ayah.translation}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
 
             {/* Prev/Next Surah Navigation */}
             <div className="flex gap-2 pt-2 pb-4">
               {surah.prevSurah ? (
                 <button
-                  onClick={() => navigate(`/quran/${surah.prevSurah!.number}`)}
-                  className="flex-1 card p-3 flex items-center gap-2 hover:bg-surface-50 transition-colors text-left"
+                  type="button"
+                  onClick={() => handleNavigateSurah(surah.prevSurah!.number)}
+                  className="flex-1 card p-3 flex items-center gap-2 hover:bg-surface-100 transition-colors text-left"
                 >
-                  <ChevronLeft className="w-4 h-4 text-surface-400 flex-shrink-0" />
+                  <ChevronLeft className="w-4 h-4 text-surface-500 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs text-surface-500">Sebelumnya</p>
                     <p className="text-sm font-semibold text-surface-900 truncate">
@@ -562,8 +660,9 @@ export default function QuranSurahPage() {
 
               {surah.nextSurah ? (
                 <button
-                  onClick={() => navigate(`/quran/${surah.nextSurah!.number}`)}
-                  className="flex-1 card p-3 flex items-center justify-end gap-2 hover:bg-surface-50 transition-colors text-right"
+                  type="button"
+                  onClick={() => handleNavigateSurah(surah.nextSurah!.number)}
+                  className="flex-1 card p-3 flex items-center justify-end gap-2 hover:bg-surface-100 transition-colors text-right"
                 >
                   <div className="min-w-0">
                     <p className="text-xs text-surface-500">Selanjutnya</p>
@@ -571,7 +670,7 @@ export default function QuranSurahPage() {
                       {surah.nextSurah.number}. {surah.nextSurah.name}
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-surface-400 flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-surface-500 shrink-0" />
                 </button>
               ) : (
                 <div className="flex-1" />

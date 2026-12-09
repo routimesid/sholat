@@ -14,9 +14,13 @@ import type {
   CalculationMethod as CalcMethodType,
 } from "@/types";
 import { useSettingsStore } from "@/stores/settings.store";
+import { toLocalDateKey, addLocalDays } from "@/lib/date-utils";
 import { useGeolocation } from "./useGeolocation";
 
-const CALC_METHOD_MAP: Record<CalcMethodType, () => ReturnType<typeof CalculationMethod.MuslimWorldLeague>> = {
+const CALC_METHOD_MAP: Record<
+  CalcMethodType,
+  () => ReturnType<typeof CalculationMethod.MuslimWorldLeague>
+> = {
   kemenag: () => {
     const params = CalculationMethod.Singapore();
     params.fajrAngle = 20;
@@ -30,6 +34,10 @@ const CALC_METHOD_MAP: Record<CalcMethodType, () => ReturnType<typeof Calculatio
   karachi: () => CalculationMethod.Karachi(),
 };
 
+interface UsePrayerTimesOptions {
+  autoRequestLocation?: boolean;
+}
+
 interface UsePrayerTimesReturn {
   times: PrayerTimeData | null;
   currentPrayer: PrayerName | null;
@@ -40,27 +48,38 @@ interface UsePrayerTimesReturn {
   location: LocationData | null;
   isLoading: boolean;
   error: string | null;
+  requestLocation: () => void;
 }
 
-export function usePrayerTimes(date?: Date): UsePrayerTimesReturn {
-  const { location, isLoading, error } = useGeolocation();
+export function usePrayerTimes(
+  date?: Date,
+  options?: UsePrayerTimesOptions
+): UsePrayerTimesReturn {
+  const { location, isLoading, error, requestLocation } = useGeolocation({
+    autoRequest: options?.autoRequestLocation ?? true,
+  });
   const calculationMethod = useSettingsStore((s) => s.calculationMethod);
   const targetDate = date ?? new Date();
-  const dateKey = targetDate.toDateString();
+  const dateKey = toLocalDateKey(targetDate);
 
-  // Stable: expensive PrayerTimes computation, only recomputes when date/location/method changes
+  // Memoize today's PrayerTimes AND tomorrow's Fajr so we never re-allocate
+  // PrayerTimes on every 1s countdown render after Isha.
   const stable = useMemo(() => {
-    if (!location) {
-      return null;
-    }
+    if (!location) return null;
 
-    const coordinates = new Coordinates(
-      location.latitude,
-      location.longitude
-    );
-
+    const coordinates = new Coordinates(location.latitude, location.longitude);
     const params = CALC_METHOD_MAP[calculationMethod]();
-    const prayerTimes = new PrayerTimes(coordinates, targetDate, params);
+    const baseDate = new Date(
+      targetDate.getFullYear(),
+      targetDate.getMonth(),
+      targetDate.getDate()
+    );
+    const prayerTimes = new PrayerTimes(coordinates, baseDate, params);
+    const tomorrowPrayer = new PrayerTimes(
+      coordinates,
+      addLocalDays(baseDate, 1),
+      params
+    );
     const sunnah = new SunnahTimes(prayerTimes);
 
     const times: PrayerTimeData = {
@@ -72,14 +91,11 @@ export function usePrayerTimes(date?: Date): UsePrayerTimesReturn {
       isha: prayerTimes.isha,
     };
 
-    const qiblaDirection = Qibla(coordinates);
-
     return {
       prayerTimes,
-      coordinates,
-      params,
+      tomorrowFajr: tomorrowPrayer.fajr,
       times,
-      qiblaDirection,
+      qiblaDirection: Qibla(coordinates),
       sunnahTimes: {
         middleOfTheNight: sunnah.middleOfTheNight,
         lastThirdOfTheNight: sunnah.lastThirdOfTheNight,
@@ -88,34 +104,25 @@ export function usePrayerTimes(date?: Date): UsePrayerTimesReturn {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location, calculationMethod, dateKey]);
 
-  // Dynamic: current/next prayer derived from cached PrayerTimes (cheap date comparisons)
-  // Recomputes on every render so transitions are detected via countdown-driven re-renders
   let currentPrayer: PrayerName | null = null;
   let nextPrayer: PrayerName | null = null;
   let nextPrayerTime: Date | null = null;
 
   if (stable) {
-    const currentAdhan = stable.prayerTimes.currentPrayer();
-    const nextAdhan = stable.prayerTimes.nextPrayer();
+    const now = new Date();
+    const currentAdhan = stable.prayerTimes.currentPrayer(now);
+    const nextAdhan = stable.prayerTimes.nextPrayer(now);
 
-    // Adhan's Prayer enum string values match our PrayerName type for fardh prayers.
     currentPrayer =
       currentAdhan !== Prayer.None ? (currentAdhan as PrayerName) : null;
 
-    nextPrayer =
-      nextAdhan !== Prayer.None ? (nextAdhan as PrayerName) : null;
-
-    nextPrayerTime = nextAdhan !== Prayer.None
-      ? stable.prayerTimes.timeForPrayer(nextAdhan) ?? null
-      : null;
-
-    // After Isha, next prayer is tomorrow's Fajr
-    if (!nextPrayer) {
-      const tomorrow = new Date(targetDate);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowPrayer = new PrayerTimes(stable.coordinates, tomorrow, stable.params);
+    if (nextAdhan !== Prayer.None) {
+      nextPrayer = nextAdhan as PrayerName;
+      nextPrayerTime = stable.prayerTimes.timeForPrayer(nextAdhan) ?? null;
+    } else {
+      // After Isha → next prayer is tomorrow's precomputed Fajr
       nextPrayer = "fajr";
-      nextPrayerTime = tomorrowPrayer.fajr;
+      nextPrayerTime = stable.tomorrowFajr;
     }
   }
 
@@ -123,11 +130,12 @@ export function usePrayerTimes(date?: Date): UsePrayerTimesReturn {
     times: stable?.times ?? null,
     currentPrayer,
     nextPrayer,
-    nextPrayerTime: nextPrayerTime ?? null,
+    nextPrayerTime,
     qiblaDirection: stable?.qiblaDirection ?? null,
     sunnahTimes: stable?.sunnahTimes ?? null,
     location,
     isLoading,
     error,
+    requestLocation,
   };
 }

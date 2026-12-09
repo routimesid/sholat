@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 
-interface ReverseGeocodeResult {
+export interface ReverseGeocodeResult {
   city: string;
   district?: string;
   province?: string;
@@ -8,7 +8,68 @@ interface ReverseGeocodeResult {
   displayName: string;
 }
 
-const APP_USER_AGENT = "TuntutanIbadahIslam/1.0";
+interface NominatimAddress {
+  city?: string;
+  town?: string;
+  municipality?: string;
+  county?: string;
+  village?: string;
+  suburb?: string;
+  neighbourhood?: string;
+  state?: string;
+  country?: string;
+}
+
+const GEOCODE_TIMEOUT_MS = 8000;
+
+/**
+ * Shared reverse geocoding helper via OpenStreetMap Nominatim.
+ * Does NOT send forbidden browser `User-Agent` header (avoids CORS preflight issues).
+ */
+export async function reverseGeocodeCoords(
+  lat: number,
+  lon: number,
+  externalSignal?: AbortSignal
+): Promise<ReverseGeocodeResult | null> {
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener("abort", onAbort, { once: true });
+  }
+  const timer = setTimeout(() => controller.abort(), GEOCODE_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=id`,
+      { signal: controller.signal }
+    );
+    if (!res.ok) return null;
+
+    const data: { address?: NominatimAddress; display_name?: string } =
+      await res.json();
+    const addr = data.address ?? {};
+
+    return {
+      city:
+        addr.city ??
+        addr.town ??
+        addr.municipality ??
+        addr.county ??
+        addr.village ??
+        "Lokasi terpilih",
+      district: addr.suburb ?? addr.village ?? addr.neighbourhood,
+      province: addr.state,
+      country: addr.country ?? "",
+      displayName: data.display_name ?? "",
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    externalSignal?.removeEventListener("abort", onAbort);
+  }
+}
 
 export function useReverseGeocode() {
   const [isLoading, setIsLoading] = useState(false);
@@ -19,43 +80,13 @@ export function useReverseGeocode() {
       setIsLoading(true);
       setError(null);
 
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=id`,
-          {
-            headers: { "User-Agent": APP_USER_AGENT },
-          }
-        );
-
-        if (!res.ok) {
-          throw new Error("Gagal mendapatkan data lokasi");
-        }
-
-        const data = await res.json();
-        const addr = data.address ?? {};
-
-        const result: ReverseGeocodeResult = {
-          city:
-            addr.city ??
-            addr.town ??
-            addr.municipality ??
-            addr.county ??
-            "Tidak diketahui",
-          district: addr.suburb ?? addr.village ?? addr.neighbourhood,
-          province: addr.state,
-          country: addr.country ?? "Indonesia",
-          displayName: data.display_name ?? "",
-        };
-
-        setIsLoading(false);
-        return result;
-      } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : "Gagal reverse geocoding";
-        setError(msg);
-        setIsLoading(false);
+      const result = await reverseGeocodeCoords(lat, lon);
+      setIsLoading(false);
+      if (!result) {
+        setError("Gagal mendapatkan nama lokasi. Koordinat tetap dapat disimpan.");
         return null;
       }
+      return result;
     },
     []
   );
@@ -63,31 +94,36 @@ export function useReverseGeocode() {
   return { reverseGeocode, isLoading, error };
 }
 
+export interface LocationSearchResult {
+  lat: number;
+  lon: number;
+  displayName: string;
+  city?: string;
+  district?: string;
+  province?: string;
+  country?: string;
+}
+
+/**
+ * Global location search via Nominatim (supports Indonesia AND worldwide cities
+ * such as Makkah, Madinah, Singapore, Kuala Lumpur, Tokyo, etc.).
+ */
 export async function searchLocation(
   query: string,
   signal?: AbortSignal
-): Promise<
-  Array<{
-    lat: number;
-    lon: number;
-    displayName: string;
-    city?: string;
-    province?: string;
-  }>
-> {
+): Promise<LocationSearchResult[]> {
   if (!query.trim()) return [];
 
   const res = await fetch(
     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-      query
-    )}&format=json&limit=5&countrycodes=id&accept-language=id&addressdetails=1`,
-    {
-      headers: { "User-Agent": APP_USER_AGENT },
-      signal,
-    }
+      query.trim()
+    )}&format=json&limit=6&accept-language=id&addressdetails=1`,
+    { signal }
   );
 
-  if (!res.ok) return [];
+  if (!res.ok) {
+    throw new Error("Gagal mencari lokasi. Periksa koneksi internet.");
+  }
 
   const data = await res.json();
   return data.map(
@@ -95,13 +131,24 @@ export async function searchLocation(
       lat: string;
       lon: string;
       display_name: string;
-      address?: { city?: string; town?: string; state?: string };
-    }) => ({
-      lat: parseFloat(item.lat),
-      lon: parseFloat(item.lon),
-      displayName: item.display_name,
-      city: item.address?.city ?? item.address?.town,
-      province: item.address?.state,
-    })
+      address?: NominatimAddress;
+    }) => {
+      const addr = item.address ?? {};
+      return {
+        lat: parseFloat(item.lat),
+        lon: parseFloat(item.lon),
+        displayName: item.display_name,
+        city:
+          addr.city ??
+          addr.town ??
+          addr.municipality ??
+          addr.county ??
+          addr.village ??
+          item.display_name.split(",")[0],
+        district: addr.suburb ?? addr.neighbourhood,
+        province: addr.state,
+        country: addr.country,
+      };
+    }
   );
 }

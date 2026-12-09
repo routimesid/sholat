@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
-/* Fonts dimuat via <link> di index.html (preload + non-blocking).
-   Local fallback chain via --font-sans/--font-arabic. */
+/* Sync Tailwind v4 `dark:` utilities with our `[data-theme="dark"]` attribute
+   (which tracks both manual theme selection and OS system preference). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ============================================================
-   DESIGN TOKENS — Islamic Worship App
+   DESIGN TOKENS — Islamic Worship App (WCAG AA Calibrated)
    ============================================================ */
 
 @theme {
@@ -14,12 +15,13 @@
   --color-primary-200: #a5d6a7;
   --color-primary-300: #81c784;
   --color-primary-400: #66bb6a;
-  --color-primary-500: #4caf50;
-  --color-primary-600: #43a047;
-  --color-primary-700: #388e3c;
-  --color-primary-800: #2e7d32;
-  --color-primary-900: #1b5e20;
-  --color-primary-950: #0d3b10;
+  --color-primary-500: #43a047;
+  /* Primary 600–900 calibrated so white text passes WCAG AA (>= 4.5:1) */
+  --color-primary-600: #2e7d32;
+  --color-primary-700: #256828;
+  --color-primary-800: #1b5e20;
+  --color-primary-900: #134717;
+  --color-primary-950: #0a2e0d;
 
   --color-accent-50: #fff8e1;
   --color-accent-100: #ffecb3;
@@ -27,31 +29,32 @@
   --color-accent-300: #ffd54f;
   --color-accent-400: #ffca28;
   --color-accent-500: #ffc107;
-  --color-accent-600: #ffb300;
-  --color-accent-700: #ffa000;
-  --color-accent-800: #ff8f00;
-  --color-accent-900: #ff6f00;
+  --color-accent-600: #e69d00;
+  --color-accent-700: #b26a00;
+  --color-accent-800: #8c5200;
+  --color-accent-900: #663b00;
 
+  /* Light-mode neutral surfaces & text calibrated for WCAG AA readability */
   --color-surface-50: #fafaf5;
-  --color-surface-100: #f5f5f0;
-  --color-surface-200: #eeede6;
-  --color-surface-300: #e0dfd8;
-  --color-surface-400: #c4c3bb;
-  --color-surface-500: #a8a79f;
-  --color-surface-600: #78776f;
-  --color-surface-700: #555450;
-  --color-surface-800: #343330;
+  --color-surface-100: #f2f1ea;
+  --color-surface-200: #e5e4dc;
+  --color-surface-300: #d1d0c6;
+  --color-surface-400: #6d6c64;
+  --color-surface-500: #5d5c54;
+  --color-surface-600: #4a4943;
+  --color-surface-700: #3a3935;
+  --color-surface-800: #292825;
   --color-surface-900: #1c1b19;
   --color-surface-950: #0e0e0d;
 
-  /* ---- Adaptive colors (swap between light/dark mode) ---- */
+  /* ---- Adaptive semantic colors (swap between light/dark mode) ---- */
   --color-primary-on-surface: var(--color-primary-800);
-  --color-primary-on-surface-muted: var(--color-primary-700);
-  --color-accent-on-surface: var(--color-accent-700);
+  --color-primary-on-surface-muted: var(--color-primary-600);
+  --color-accent-on-surface: var(--color-accent-800);
 
-  /* ---- Font Families ---- */
+  /* ---- Font Families (self-hosted via @fontsource/inter & @fontsource/amiri) ---- */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: "Amiri", serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
 
   /* ---- Font Sizes (Arabic optimized) ---- */
   --font-size-arabic-sm: 1.25rem;
@@ -63,6 +66,7 @@
   /* ---- Spacing ---- */
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
   --spacing-safe-top: env(safe-area-inset-top, 0px);
+  --header-height: 3.75rem;
 
   /* ---- Border Radius ---- */
   --radius-card: 1rem;
@@ -93,18 +97,39 @@
    BASE STYLES
    ============================================================ */
 
-* {
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-/* ---- A11y: Visible focus ring for keyboard users ---- */
-*:focus {
-  outline: none;
-}
-*:focus-visible {
-  outline: 2px solid var(--color-primary-600);
-  outline-offset: 2px;
-  border-radius: 6px;
+  /* A11y: Visible focus ring for keyboard users without breaking forced-colors */
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary-on-surface);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  html {
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 6rem;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-50);
+    color: var(--color-surface-900);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
 
 /* ---- A11y: Respect reduced motion ---- */
@@ -119,172 +144,149 @@
   }
 }
 
-/* ---- Hide scrollbar utility (used by horizontal tab scrollers) ---- */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+/* ============================================================
+   COMPONENT & UTILITY PATTERNS (@layer components allows utility overrides cleanly)
+   ============================================================ */
 
-/* ---- Scroll padding so sticky headers don't cover scrollIntoView targets ---- */
-html {
-  scroll-padding-top: 5rem;
-  scroll-padding-bottom: 6rem;
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+@layer components {
+  /* ---- Arabic Text ---- */
+  .font-arabic {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    line-height: 2.2;
+    letter-spacing: 0;
+  }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-surface-50);
-  color: var(--color-surface-900);
-  min-height: 100dvh;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  .arabic-text-sm {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    font-size: var(--font-size-arabic-sm);
+    line-height: 2.2;
+  }
 
-/* ---- Arabic Text ---- */
-.font-arabic {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  line-height: 2.2;
-  letter-spacing: 0;
-}
+  .arabic-text {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    font-size: var(--font-size-arabic-base);
+    line-height: 2.2;
+  }
 
-.arabic-text-sm {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  font-size: var(--font-size-arabic-sm);
-  line-height: 2.2;
-}
+  .arabic-text-lg {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    font-size: var(--font-size-arabic-lg);
+    line-height: 2.2;
+  }
 
-.arabic-text {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  font-size: var(--font-size-arabic-base);
-  line-height: 2.2;
-}
+  .arabic-text-xl {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    font-size: var(--font-size-arabic-xl);
+    line-height: 2.2;
+  }
 
-.arabic-text-lg {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  font-size: var(--font-size-arabic-lg);
-  line-height: 2.2;
-}
+  .arabic-text-2xl {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    font-size: var(--font-size-arabic-2xl);
+    line-height: 2;
+  }
 
-.arabic-text-xl {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  font-size: var(--font-size-arabic-xl);
-  line-height: 2.2;
-}
+  /* ---- Scrollbar ---- */
+  .no-scrollbar,
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 
-.arabic-text-2xl {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  font-size: var(--font-size-arabic-2xl);
-  line-height: 2;
-}
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-300) transparent;
+  }
 
-/* ---- Scrollbar ---- */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
+  /* ---- PWA safe areas ---- */
+  .safe-top {
+    padding-top: calc(var(--spacing-safe-top) + 0.75rem);
+  }
 
-.scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-surface-300) transparent;
-}
+  .safe-bottom {
+    padding-bottom: calc(var(--spacing-safe-bottom) + 4.75rem);
+  }
 
-/* ---- PWA safe areas ---- */
-.safe-top {
-  /* base 12px visual padding + device notch inset */
-  padding-top: calc(var(--spacing-safe-top) + 0.75rem);
-}
+  /* ---- Gradient accents ---- */
+  .gradient-primary {
+    --_bg-gradient: linear-gradient(
+      135deg,
+      var(--color-primary-900) 0%,
+      var(--color-primary-700) 100%
+    );
+    background-color: var(--color-primary-800);
+    background-image: var(--_bg-gradient);
+  }
 
-.safe-bottom {
-  padding-bottom: calc(var(--spacing-safe-bottom) + 4.5rem);
-}
+  .gradient-accent {
+    --_bg-gradient: linear-gradient(
+      135deg,
+      var(--color-accent-600) 0%,
+      var(--color-accent-800) 100%
+    );
+    background-color: var(--color-accent-700);
+    background-image: var(--_bg-gradient);
+  }
 
-/* ---- Gradient accents ---- */
-.gradient-primary {
-  --_bg-gradient: linear-gradient(
-    135deg,
-    var(--color-primary-800) 0%,
-    var(--color-primary-600) 100%
-  );
-  background-color: var(--color-primary-700);
-  background-image: var(--_bg-gradient);
-}
+  .gradient-header {
+    --_bg-gradient: linear-gradient(
+      180deg,
+      var(--color-primary-900) 0%,
+      var(--color-primary-800) 100%
+    );
+    background-color: var(--color-primary-900);
+    background-image: var(--_bg-gradient);
+  }
 
-.gradient-accent {
-  --_bg-gradient: linear-gradient(
-    135deg,
-    var(--color-accent-500) 0%,
-    var(--color-accent-700) 100%
-  );
-  background-color: var(--color-accent-600);
-  background-image: var(--_bg-gradient);
-}
+  /* ---- Islamic decorative patterns ---- */
+  .pattern-islamic {
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+      var(--_bg-gradient, none);
+  }
 
-.gradient-header {
-  --_bg-gradient: linear-gradient(
-    180deg,
-    var(--color-primary-900) 0%,
-    var(--color-primary-800) 100%
-  );
-  background-color: var(--color-primary-900);
-  background-image: var(--_bg-gradient);
-}
+  /* ---- Card & Interactive ---- */
+  .card {
+    background-color: var(--color-surface-50);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow var(--transition-fast);
+  }
 
-/* ---- Islamic decorative patterns ---- */
-/* Layers the SVG pattern ON TOP of any gradient set via --_bg-gradient */
-.pattern-islamic {
-  background-image:
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
-    var(--_bg-gradient, none);
-}
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
 
-/* ---- Card & Interactive ---- */
-.card {
-  background: var(--color-surface-50);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--transition-fast);
-}
+  .card-interactive {
+    cursor: pointer;
+    background-color: var(--color-surface-50);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition: all var(--transition-fast);
+  }
 
-.card:hover {
-  box-shadow: var(--shadow-card-hover);
-}
+  .card-interactive:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
+  }
 
-.card-interactive {
-  cursor: pointer;
-  background: var(--color-surface-50);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition: all var(--transition-fast);
-}
+  .card-interactive:active {
+    transform: translateY(0) scale(0.99);
+  }
 
-.card-interactive:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
-}
-
-.card-interactive:active {
-  transform: translateY(0) scale(0.99);
-}
-
-/* ---- Elevated background (above body, same as card level) ---- */
-.bg-elevated {
-  background: var(--color-surface-50);
+  .bg-elevated {
+    background-color: var(--color-surface-50);
+  }
 }
 
 /* ---- Animations ---- */
@@ -330,11 +332,11 @@ body {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.25s ease-out;
 }
 
 .animate-slide-up {
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 0.25s ease-out;
 }
 
 .animate-pulse-glow {
@@ -346,54 +348,31 @@ body {
 }
 
 /* ============================================================
-   DARK MODE
+   DARK MODE (Single source of truth: `[data-theme="dark"]`,
+   synced with OS preference when theme === "system")
    ============================================================ */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-surface-50: #0e0e0d;
-    --color-surface-100: #1c1b19;
-    --color-surface-200: #2a2926;
-    --color-surface-300: #3d3c38;
-    --color-surface-400: #555450;
-    --color-surface-500: #78776f;
-    --color-surface-600: #a8a79f;
-    --color-surface-700: #c4c3bb;
-    --color-surface-800: #e0dfd8;
-    --color-surface-900: #f5f5f0;
-    --color-surface-950: #fafaf5;
-    --color-primary-on-surface: var(--color-primary-400);
-    --color-primary-on-surface-muted: var(--color-primary-500);
-    --color-accent-on-surface: var(--color-accent-500);
-  }
-
-  :root:not([data-theme="light"]) .card,
-  :root:not([data-theme="light"]) .card-interactive,
-  :root:not([data-theme="light"]) .bg-elevated {
-    background: var(--color-surface-100);
-  }
-}
 
 [data-theme="dark"] {
   --color-surface-50: #0e0e0d;
   --color-surface-100: #1c1b19;
   --color-surface-200: #2a2926;
   --color-surface-300: #3d3c38;
-  --color-surface-400: #555450;
-  --color-surface-500: #78776f;
-  --color-surface-600: #a8a79f;
-  --color-surface-700: #c4c3bb;
-  --color-surface-800: #e0dfd8;
+  --color-surface-400: #8f8e86;
+  --color-surface-500: #a8a79f;
+  --color-surface-600: #c4c3bb;
+  --color-surface-700: #d6d5ce;
+  --color-surface-800: #e8e7e0;
   --color-surface-900: #f5f5f0;
   --color-surface-950: #fafaf5;
   --color-primary-on-surface: var(--color-primary-400);
-  --color-primary-on-surface-muted: var(--color-primary-500);
-  --color-accent-on-surface: var(--color-accent-500);
+  --color-primary-on-surface-muted: var(--color-primary-300);
+  --color-accent-on-surface: var(--color-accent-400);
 }
 
 [data-theme="dark"] .card,
 [data-theme="dark"] .card-interactive,
 [data-theme="dark"] .bg-elevated {
-  background: var(--color-surface-100);
+  background-color: var(--color-surface-100);
 }
 
 [data-theme="dark"] body {
@@ -401,13 +380,6 @@ body {
   color: var(--color-surface-900);
 }
 
-/* ---- Dark mode: colored accent backgrounds ---- */
-/* Makes light-colored Tailwind utility backgrounds semi-transparent in dark mode */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .icon-accent {
-    opacity: 0.85;
-  }
-}
 [data-theme="dark"] .icon-accent {
-  opacity: 0.85;
+  opacity: 0.9;
 }

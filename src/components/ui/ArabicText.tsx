@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings.store";
 import type { ArabicFontSize } from "@/types";
 
-const SIZE_MAP: Record<string, string> = {
+const SIZE_MAP: Record<ArabicFontSize, string> = {
   sm: "arabic-text-sm",
   base: "arabic-text",
   lg: "arabic-text-lg",
@@ -22,9 +22,11 @@ export function ArabicText({ text, size, className }: ArabicTextProps) {
 
   return (
     <p
+      dir="rtl"
+      lang="ar"
       className={cn(
         SIZE_MAP[effectiveSize] ?? "arabic-text-lg",
-        "text-right leading-relaxed",
+        "text-right",
         className
       )}
     >

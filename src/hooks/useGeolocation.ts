@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import type { LocationData } from "@/types";
 import { useSettingsStore } from "@/stores/settings.store";
+import { reverseGeocodeCoords } from "./useReverseGeocode";
 
 interface GeolocationState {
   location: LocationData | null;
@@ -9,64 +10,24 @@ interface GeolocationState {
   requestLocation: () => void;
 }
 
-interface NominatimAddress {
-  city?: string;
-  town?: string;
-  municipality?: string;
-  county?: string;
-  village?: string;
-  suburb?: string;
-  neighbourhood?: string;
-  state?: string;
-  country?: string;
+interface UseGeolocationOptions {
+  /** Automatically request GPS when no location is saved (default: true) */
+  autoRequest?: boolean;
 }
 
-async function reverseGeocodeQuick(
-  lat: number,
-  lon: number
-): Promise<Partial<LocationData> | null> {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=id&zoom=10`
-    );
-    if (!res.ok) return null;
-    const data: { address?: NominatimAddress; display_name?: string } =
-      await res.json();
-    const addr = data.address ?? {};
-    return {
-      city:
-        addr.city ??
-        addr.town ??
-        addr.municipality ??
-        addr.county ??
-        addr.village,
-      district: addr.suburb ?? addr.village ?? addr.neighbourhood,
-      province: addr.state,
-      country: addr.country,
-      displayName: data.display_name,
-    };
-  } catch {
-    return null;
-  }
-}
+// Module-level deduplication so multiple consumers calling useGeolocation()
+// never trigger concurrent browser geolocation prompts or duplicate Nominatim requests.
+let inFlightRequest: Promise<{ error: string | null }> | null = null;
+let autoAttemptedOnce = false;
 
-export function useGeolocation(): GeolocationState {
-  // Settings store is the single source of truth — any change made in
-  // /pengaturan/lokasi propagates to all consumers (e.g. usePrayerTimes).
-  const savedLocation = useSettingsStore((s) => s.location);
-  const setLocation = useSettingsStore((s) => s.setLocation);
+function runSharedGeolocation(): Promise<{ error: string | null }> {
+  if (inFlightRequest) return inFlightRequest;
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const requestLocation = useCallback(() => {
-    if (!navigator.geolocation) {
-      setError("Geolocation tidak didukung oleh browser ini.");
+  inFlightRequest = new Promise<{ error: string | null }>((resolve) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      resolve({ error: "Geolocation tidak didukung oleh browser ini." });
       return;
     }
-
-    setIsLoading(true);
-    setError(null);
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -75,28 +36,32 @@ export function useGeolocation(): GeolocationState {
           longitude: position.coords.longitude,
         };
 
-        // Persist coords immediately so prayer times can render ASAP.
-        setLocation(loc);
+        const store = useSettingsStore.getState();
+        store.setLocation(loc);
 
-        // Enrich with real reverse geocoding (best-effort, non-blocking UX).
-        const enriched = await reverseGeocodeQuick(
-          loc.latitude,
-          loc.longitude
-        );
+        // Best-effort reverse geocode; guard against overwriting a location
+        // the user manually selected while this request was in flight.
+        const enriched = await reverseGeocodeCoords(loc.latitude, loc.longitude);
         if (enriched) {
-          setLocation({ ...loc, ...enriched });
+          const latest = useSettingsStore.getState().location;
+          if (
+            latest &&
+            latest.latitude === loc.latitude &&
+            latest.longitude === loc.longitude
+          ) {
+            useSettingsStore.getState().setLocation({ ...loc, ...enriched });
+          }
         }
 
-        setIsLoading(false);
+        resolve({ error: null });
       },
       (err) => {
         const messages: Record<number, string> = {
-          1: "Izin lokasi ditolak. Aktifkan di pengaturan browser.",
-          2: "Lokasi tidak tersedia.",
+          1: "Izin lokasi ditolak. Atur lokasi secara manual atau aktifkan izin browser.",
+          2: "Lokasi tidak tersedia saat ini.",
           3: "Waktu permintaan lokasi habis.",
         };
-        setError(messages[err.code] ?? "Gagal mendapatkan lokasi.");
-        setIsLoading(false);
+        resolve({ error: messages[err.code] ?? "Gagal mendapatkan lokasi." });
       },
       {
         enableHighAccuracy: true,
@@ -104,13 +69,51 @@ export function useGeolocation(): GeolocationState {
         maximumAge: 600000,
       }
     );
-  }, [setLocation]);
+  }).finally(() => {
+    inFlightRequest = null;
+  });
+
+  return inFlightRequest;
+}
+
+export function useGeolocation(
+  options?: UseGeolocationOptions
+): GeolocationState {
+  const autoRequest = options?.autoRequest ?? true;
+  const savedLocation = useSettingsStore((s) => s.location);
+  const hasCompletedOnboarding = useSettingsStore(
+    (s) => s.hasCompletedOnboarding
+  );
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const requestLocation = useCallback(() => {
+    setIsLoading(true);
+    setError(null);
+    runSharedGeolocation().then((res) => {
+      setError(res.error);
+      setIsLoading(false);
+    });
+  }, []);
 
   useEffect(() => {
-    if (!savedLocation) {
-      requestLocation();
+    if (!autoRequest || !hasCompletedOnboarding || savedLocation || autoAttemptedOnce) {
+      return;
     }
-  }, [savedLocation, requestLocation]);
+    autoAttemptedOnce = true;
+    let cancelled = false;
+
+    runSharedGeolocation().then((res) => {
+      if (cancelled) return;
+      setError(res.error);
+      setIsLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [autoRequest, hasCompletedOnboarding, savedLocation]);
 
   return { location: savedLocation, isLoading, error, requestLocation };
 }

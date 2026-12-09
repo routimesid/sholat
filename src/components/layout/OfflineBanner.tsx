@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -7,14 +7,17 @@ export function OfflineBanner() {
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
   const [showOnlineFlash, setShowOnlineFlash] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const goOnline = () => {
       setIsOnline(true);
       setShowOnlineFlash(true);
-      setTimeout(() => setShowOnlineFlash(false), 2000);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setShowOnlineFlash(false), 2000);
     };
     const goOffline = () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
       setIsOnline(false);
       setShowOnlineFlash(false);
     };
@@ -22,6 +25,7 @@ export function OfflineBanner() {
     window.addEventListener("online", goOnline);
     window.addEventListener("offline", goOffline);
     return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
       window.removeEventListener("online", goOnline);
       window.removeEventListener("offline", goOffline);
     };
@@ -43,7 +47,7 @@ export function OfflineBanner() {
           "pointer-events-none mt-2 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg flex items-center gap-1.5 animate-fade-in",
           isOnline
             ? "bg-primary-700 text-white"
-            : "bg-surface-800 text-white"
+            : "bg-neutral-900 text-white border border-white/15"
         )}
       >
         {isOnline ? (
@@ -53,7 +57,7 @@ export function OfflineBanner() {
           </>
         ) : (
           <>
-            <WifiOff className="w-3 h-3" />
+            <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
             Mode offline · data tersimpan
           </>
         )}

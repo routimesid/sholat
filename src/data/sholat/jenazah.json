@@ -4,6 +4,7 @@
   "type": "sunnah",
   "description": "Sholat jenazah adalah sholat yang dilakukan untuk mendoakan orang muslim yang telah meninggal dunia. Hukumnya fardhu kifayah — jika sudah ada yang melaksanakan maka gugurlah kewajiban yang lain. Sholat ini dilakukan dengan berdiri tanpa ruku dan sujud, terdiri dari 4 takbir.",
   "rakaat": 0,
+  "rakaatLabel": "4 Takbir · Fardhu Kifayah",
   "icon": "list-checks",
   "steps": [
     {

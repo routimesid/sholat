@@ -14,17 +14,17 @@ export function Card({
   interactive,
   onClick,
 }: CardProps) {
-  const Component = interactive || onClick ? "button" : "div";
-  return (
-    <Component
-      className={cn(
-        interactive || onClick ? "card-interactive w-full text-left" : "card",
-        "p-4",
-        className
-      )}
-      onClick={onClick}
-    >
-      {children}
-    </Component>
-  );
+  if (interactive || onClick) {
+    return (
+      <button
+        type="button"
+        className={cn("card-interactive w-full text-left p-4", className)}
+        onClick={onClick}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  return <div className={cn("card p-4", className)}>{children}</div>;
 }

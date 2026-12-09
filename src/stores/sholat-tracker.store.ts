@@ -1,10 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  toLocalDateKey,
+  addLocalDays,
+  diffLocalDateKeys,
+} from "@/lib/date-utils";
 
 type FardhPrayer = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
 
 interface DailyRecord {
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-MM-DD in local timezone
   prayers: Record<FardhPrayer, boolean>;
 }
 
@@ -20,44 +25,53 @@ interface SholatTrackerState {
   isComplete: (date?: string) => boolean;
 }
 
-function getTodayStr(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function getDateStr(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
 function emptyRecord(date: string): DailyRecord {
   return {
     date,
-    prayers: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false },
+    prayers: {
+      fajr: false,
+      dhuhr: false,
+      asr: false,
+      maghrib: false,
+      isha: false,
+    },
   };
 }
 
-const FARDH_PRAYERS: FardhPrayer[] = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+const FARDH_PRAYERS: FardhPrayer[] = [
+  "fajr",
+  "dhuhr",
+  "asr",
+  "maghrib",
+  "isha",
+];
 
-function calculateStreak(records: DailyRecord[]): number {
+/**
+ * Pure, live streak calculation relative to `referenceDate` (local calendar day).
+ * Ensures the displayed streak never stays stale when days pass without toggling.
+ */
+export function calculateCurrentStreak(
+  records: DailyRecord[],
+  referenceDate: Date = new Date()
+): number {
   const sorted = [...records]
-    .filter((r) => Object.values(r.prayers).every(Boolean))
+    .filter((r) => FARDH_PRAYERS.every((p) => r.prayers[p]))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   if (sorted.length === 0) return 0;
 
-  const today = getTodayStr();
-  const yesterday = getDateStr(new Date(Date.now() - 86400000));
+  const today = toLocalDateKey(referenceDate);
+  const yesterday = toLocalDateKey(addLocalDays(referenceDate, -1));
 
   // Streak must include today or yesterday
   if (sorted[0].date !== today && sorted[0].date !== yesterday) return 0;
 
   let streak = 1;
   for (let i = 1; i < sorted.length; i++) {
-    const prev = new Date(sorted[i - 1].date);
-    const curr = new Date(sorted[i].date);
-    const diff = (prev.getTime() - curr.getTime()) / 86400000;
+    const diff = diffLocalDateKeys(sorted[i - 1].date, sorted[i].date);
     if (diff === 1) {
       streak++;
-    } else {
+    } else if (diff > 1) {
       break;
     }
   }
@@ -72,7 +86,8 @@ export const useSholatTrackerStore = create<SholatTrackerState>()(
       bestStreak: 0,
 
       togglePrayer: (prayer, date) => {
-        const targetDate = date ?? getTodayStr();
+        const now = new Date();
+        const targetDate = date ?? toLocalDateKey(now);
         set((state) => {
           const existing = state.records.find((r) => r.date === targetDate);
           let newRecords: DailyRecord[];
@@ -80,7 +95,10 @@ export const useSholatTrackerStore = create<SholatTrackerState>()(
           if (existing) {
             newRecords = state.records.map((r) =>
               r.date === targetDate
-                ? { ...r, prayers: { ...r.prayers, [prayer]: !r.prayers[prayer] } }
+                ? {
+                    ...r,
+                    prayers: { ...r.prayers, [prayer]: !r.prayers[prayer] },
+                  }
                 : r
             );
           } else {
@@ -89,11 +107,11 @@ export const useSholatTrackerStore = create<SholatTrackerState>()(
             newRecords = [...state.records, record];
           }
 
-          // Keep only last 90 days
-          const cutoff = getDateStr(new Date(Date.now() - 90 * 86400000));
+          // Keep only last 90 local days
+          const cutoff = toLocalDateKey(addLocalDays(now, -90));
           newRecords = newRecords.filter((r) => r.date >= cutoff);
 
-          const newStreak = calculateStreak(newRecords);
+          const newStreak = calculateCurrentStreak(newRecords, now);
           const newBest = Math.max(state.bestStreak, newStreak);
 
           return { records: newRecords, streak: newStreak, bestStreak: newBest };
@@ -101,23 +119,24 @@ export const useSholatTrackerStore = create<SholatTrackerState>()(
       },
 
       getToday: () => {
-        const today = getTodayStr();
+        const today = toLocalDateKey();
         return get().records.find((r) => r.date === today) ?? emptyRecord(today);
       },
 
       getRecord: (date) => get().records.find((r) => r.date === date),
 
       getWeekRecords: () => {
+        const now = new Date();
         const result: DailyRecord[] = [];
         for (let i = 6; i >= 0; i--) {
-          const d = getDateStr(new Date(Date.now() - i * 86400000));
+          const d = toLocalDateKey(addLocalDays(now, -i));
           result.push(get().records.find((r) => r.date === d) ?? emptyRecord(d));
         }
         return result;
       },
 
       getCompletionCount: (date) => {
-        const targetDate = date ?? getTodayStr();
+        const targetDate = date ?? toLocalDateKey();
         const record = get().records.find((r) => r.date === targetDate);
         if (!record) return 0;
         return FARDH_PRAYERS.filter((p) => record.prayers[p]).length;
